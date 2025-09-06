@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Content Studio — Prototype</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+/* ========================================================================== 
+   Page4.html — Neon Dark Futuristic Theme
+   ========================================================================== */
+
+/* ---------- Root Variables ---------- */
+:root {
+  /* Backgrounds */
+  --bg-0: #0a0f1c;
+  --bg-1: linear-gradient(180deg, #0a0f1c 0%, #111a2e 100%);
+  --card-bg: rgba(20, 25, 40, 0.85);
+  --card-border: rgba(0, 208, 255, 0.25);
+
+  /* Text */
+  --text-primary: #e6f4ff;
+  --text-secondary: #9fb5cc;
+  --text-muted: #5a6a7a;
+
+  /* Neon accents */
+  --accent-1: #00ffe7;
+  --accent-2: #007bff;
+  --accent-outline: #00c8ff;
+
+  /* Shadows */
+  --shadow-1: 0 12px 30px rgba(0,255,255,0.08);
+  --shadow-2: 0 6px 18px rgba(0,255,255,0.05);
+  --card-outline-shadow: 0 24px 40px rgba(0,255,255,0.1), inset 0 1px 0 rgba(0,208,255,0.25);
+
+  /* Radius */
+  --radius-card: 28px;
+  --radius-btn: 28px;
+  --radius-input: 12px;
+
+  /* Typography */
+  --h1-size: 48px;
+  --h1-line: 54px;
+  --body-size: 14px;
+  --btn-size: 16px;
+
+  /* Misc */
+  --container-max: 980px;
+  --focus: 3px solid rgba(0,208,255,0.35);
+}
+
+/* ---------- Base / Body ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; font-family: "Inter", system-ui, sans-serif; }
+body {
+  background: var(--bg-1);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+  line-height: 1.4;
+}
+
+/* ---------- Decorative Background ---------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(closest-side at 12% 18%, rgba(0,255,255,0.12), transparent 16%),
+    radial-gradient(closest-side at 82% 80%, rgba(123,92,255,0.14), transparent 14%),
+    linear-gradient(180deg, rgba(14,19,30,0.8), rgba(18,22,32,0.9));
+  filter: blur(20px);
+}
+
+@keyframes neon-move {
+  0% { background-position: 0 0, 20% 15%, 80% 80%; }
+  50% { background-position: 0 0, 50% 45%, 50% 55%; }
+  100% { background-position: 0 0, 20% 15%, 80% 80%; }
+}
+
+@keyframes neon-flicker {
+  0%,100% { opacity: 1; }
+  40% { opacity: 0.8; }
+  60% { opacity: 0.6; }
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 160px),
+    radial-gradient(circle at 20% 15%, rgba(0,208,255,0.25), transparent 12%),
+    radial-gradient(circle at 80% 80%, rgba(123,92,255,0.25), transparent 10%);
+  background-size: auto, 180% 180%, 180% 180%;
+  animation: neon-move 3s ease-in-out infinite alternate;
+}
+
+/* ---------- Studio Card / Layout ---------- */
+.page { width: 100%; display: flex; align-items: center; justify-content: center; padding: 80px 36px 36px;; position: relative; }
+.studio {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  width: min(var(--container-max), calc(100% - 48px));
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-outline-shadow);
+  border: 1px solid var(--card-border);
+  padding: 28px;
+  backdrop-filter: blur(18px) saturate(130%);
+  position: relative;
+  z-index: 2;
+}
+.studio header { grid-column:1 / -1; text-align: center; margin-bottom: 12px; }
+.studio h1 {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: var(--h1-size);
+  line-height: var(--h1-line);
+  text-align: center;
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---------- Left Inputs Panel ---------- */
+.inputs {
+  background: linear-gradient(180deg, rgba(20,25,40,0.85), rgba(15,20,35,0.85));
+  border-radius: var(--radius-input);
+  padding: 14px;
+  border: 1px solid rgba(0,208,255,0.15);
+  box-shadow: var(--shadow-2);
+  min-height: 480px;
+}
+.inputs h2 { font-weight: 700; font-size: 14px; margin: 4px 0 12px; color: var(--text-primary); }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+input, textarea {
+  font-size: var(--body-size);
+  padding: 10px 12px;
+  border-radius: var(--radius-input);
+  border: 1px solid rgba(0,208,255,0.2);
+  background: rgba(0,15,30,0.7);
+  color: var(--text-primary);
+  outline: none;
+  transition: box-shadow 0.15s ease, border-color 0.12s ease;
+  width: 100%;
+}
+
+/* ---------- Futuristic Dropdown ---------- */
+select {
+  font-size: var(--body-size);
+  padding: 10px 12px;
+  border-radius: var(--radius-input);
+  border: 1px solid rgba(0,208,255,0.25);
+  background: rgba(0,15,30,0.85);
+  color: var(--text-primary);
+  outline: none;
+  width: 100%;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, rgba(0,255,255,0.2) 50%),
+    linear-gradient(135deg, rgba(0,255,255,0.2) 50%, transparent 50%);
+  background-position: calc(100% - 12px) calc(1em + 2px), calc(100% - 7px) calc(1em + 2px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+}
+
+input:focus, select:focus, textarea:focus {
+  box-shadow: 0 6px 20px rgba(0,255,255,0.25), 0 0 0 4px rgba(0,208,255,0.35);
+  border-color: rgba(0,208,255,0.4);
+}
+
+/* ---------- Generate Button ---------- */
+.inputs button {
+  margin-top: 12px;
+  width: 100%;
+  font-size: var(--btn-size);
+  padding: 12px 18px;
+  border: none;
+  border-radius: var(--radius-btn);
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0,255,255,0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.inputs button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 24px rgba(0,255,255,0.5), 0 0 48px rgba(0,123,255,0.5);
+}
+
+/* ---------- Right Preview Panel ---------- */
+.preview {
+  width: 100%;
+  border-radius: 14px;
+  padding: 18px;
+  background: linear-gradient(180deg, #111a2e 0%, #0a0f1c 100%);
+  border: 1px solid rgba(0,208,255,0.1);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--text-primary);
+}
+.preview p { color: var(--text-muted); font-size: 14px; }
+
+/* ---------- Responsive ---------- */
+@media(max-width: 980px) {
+  .studio { grid-template-columns: 1fr; width: min(760px, calc(100% - 48px)); padding: 20px; }
+  .inputs { order: 2; }
+  .preview { order: 1; }
+  .studio h1 { font-size: 36px; }
+}
+@media(max-width: 620px) {
+  .studio { width: calc(100% - 30px); padding: 16px; gap: 14px; }
+  .preview { min-height: 360px; padding: 14px; }
+}
+</style>
+
+</head>
+<body>
+  <div class="background-decor" aria-hidden="true"></div>
+
+  <main class="page" role="main" aria-labelledby="studio-title">
+    <section class="studio" aria-labelledby="studio-title" role="region">
+
+      <!-- Top header -->
+      <header>
+        <h1 id="studio-title">Social Content Studio</h1>
+      </header>
+
+      <!-- Left Inputs -->
+      <aside class="inputs" aria-labelledby="inputs-heading">
+        <h2 id="inputs-heading">Inputs</h2>
+        <form id="content-form">
+          <div class="field"><label for="platform">Platform</label><input type="text" id="platform" placeholder="Platform (e.g., Instagram)" readonly></div>
+          <div class="field"><label for="company-name">Company Name</label><input type="text" id="company-name" placeholder="Company Name" readonly></div>
+          <div class="field"><label for="audience-group">Audience Group</label><input type="text" id="audience-group" placeholder="Audience Group" readonly></div>
+          <div class="field"><label for="prompt">Prompt</label><input type="text" id="prompt" placeholder="Enter AI Prompt / Keywords" required></div>
+          <div class="field"><label for="target-language">Target Language</label>
+            <select id="target-language" required>
+              <option value="" disabled>Select Target Language</option>
+              <option value="en" selected>English</option>
+              <option value="hi">Hindi</option>
+              <option value="es">Spanish</option>
+              <option value="zh">Chinese (Mandarin)</option>
+              <option value="th">Thai</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+              <option value="pt">Portuguese</option>
+              <option value="ar">Arabic</option>
+              <option value="ru">Russian</option>
+              <option value="it">Italian</option>
+              <option value="tr">Turkish</option>
+              <option value="vi">Vietnamese</option>
+              <option value="id">Indonesian</option>
+              <option value="nl">Dutch</option>
+              <option value="bn">Bengali</option>
+              <option value="ur">Urdu</option>
+              <option value="sw">Swahili</option>
+            </select>
+          </div>
+          <button type="submit">Generate Content</button>
+        </form>
+      </aside>
+
+      <!-- Right Preview -->
+      <article class="preview" id="preview-panel" aria-labelledby="preview-heading">
+        <p>⚡ Social content preview will appear here after generation.</p>
+      </article>
+
+    </section>
+  </main>
+
+  <script src="javascript/api.js"></script>
+  <script src="javascript/app.js"></script>
+</body>
+</html>

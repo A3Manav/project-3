@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Choose Your Platform — Page 3</title>
+<!-- 
+  Fonts used:
+   - Heading: Playfair Display (serif, elegant)
+   - UI: Inter (sans-serif, clean)
+  Loaded from Google Fonts with font-display:swap
+-->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<!-- <style>
+/* ==========================================================================
+   page3.html — Pixel-focused single-file UI
+   Sections: Reset → Tokens → Base → Layout → Components → Utilities
+   ========================================================================== */
+
+/* ------------------------- Reset / Box-sizing ------------------------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+img, picture, svg { display: block; max-width: 100%; height: auto; }
+
+/* ------------------------- Design Tokens (:root) ------------------------- */
+:root {
+  --bg-top: #d2ebf8;
+  --bg-bottom: #e5f3fa;
+  --card-bg: rgba(255,255,255,0.985);
+  --card-border: rgba(255,255,255,0.86);
+
+  --stroke: #b7cad9;
+  --stroke-strong: #8ea1b7;
+  --text-primary: #072241;
+  --text-mid: #2e4057;
+  --text-muted: #66788f;
+
+  --accent-1: #1ea7ff;
+  --accent-2: #2dd3a9;
+
+  --card-shadow: 0 28px 56px rgba(10,40,80,0.09), 0 6px 18px rgba(10,40,80,0.04);
+  --item-shadow: 0 12px 28px rgba(10,30,60,0.06);
+
+  --radius-card: 32px;
+  --radius-item: 14px;
+  --radius-pill: 28px;
+
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+
+  --h1-size: 40px;
+  --h1-line: 48px;
+  --ui-size: 15px;
+
+  --focus-ring: 3px solid rgba(35,135,201,0.18);
+  --max-card-width: 700px;
+}
+
+/* ------------------------- Base / Body ------------------------- */
+body {
+  font-family: var(--font-sans);
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+  line-height: 1.4;
+}
+
+/* Decorative Background Layers */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(closest-side at 12% 18%, rgba(255,255,255,0.52), rgba(255,255,255,0) 14%),
+    radial-gradient(closest-side at 82% 80%, rgba(255,255,255,0.32), rgba(255,255,255,0) 12%),
+    linear-gradient(180deg, rgba(247,252,255,0.6), rgba(250,255,255,0.65));
+  filter: blur(6px);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 160px),
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,0.05), transparent 8%),
+    radial-gradient(circle at 80% 80%, rgba(255,255,255,0.05), transparent 6%);
+  background-size: auto, auto, auto;
+}
+
+/* ------------------------- Main container / Card ------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--max-card-width);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card {
+  width: 100%;
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 40px 40px 50px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--card-border);
+  position: relative;
+  backdrop-filter: blur(6px);
+}
+
+/* Header Actions */
+.header-actions {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.header-actions svg {
+  stroke: #177fcf;
+  fill: none;
+}
+
+/* Title */
+h1 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: var(--h1-size);
+  line-height: var(--h1-line);
+  text-align: center;
+  margin: 8px 0 28px;
+}
+
+/* ------------------------- Option List ------------------------- */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0 auto;
+  width: 100%;
+  max-width: 600px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 14px 18px;
+  border-radius: var(--radius-item);
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,252,0.98));
+  border: 1px solid var(--stroke-strong);
+  box-shadow: var(--item-shadow);
+  transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+  cursor: pointer;
+}
+.item .icon {
+  font-size: 22px;
+}
+.item .label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-mid);
+}
+.item.selected {
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  border: none;
+  color: #fff;
+}
+.item.selected .label { color: #fff; }
+.item:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-1);
+  box-shadow: 0 22px 40px rgba(8,32,64,0.08);
+}
+
+/* ------------------------- CTA ------------------------- */
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-lg);
+}
+.cta {
+  display: inline-block;
+  padding: 12px 28px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  text-decoration: none;
+  box-shadow: 0 10px 30px rgba(23,105,180,0.12);
+  transition: transform .14s ease, opacity .12s;
+}
+.cta:hover {
+  transform: translateY(-3px);
+  opacity: .97;
+}
+
+/* Screen reader only link */
+.sr-only-link {
+  position: absolute!important;
+  height:1px; width:1px;
+  overflow:hidden;
+  clip:rect(1px,1px,1px,1px);
+}
+</style> -->
+
+<style>
+/* ========================================================================== */
+/* page3.html — Old spacing/padding maintained, futuristic dark/neon theme */
+/* ========================================================================== */
+
+/* ------------------------- Reset / Box-sizing ------------------------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+img, picture, svg { display: block; max-width: 100%; height: auto; }
+
+/* ------------------------- Design Tokens (:root) ------------------------- */
+:root {
+  --bg-top: #0a0f1c;
+  --bg-bottom: #111a2e;
+  --card-bg: rgba(20,25,40,0.9);
+  --card-border: rgba(0,208,255,0.25);
+
+  --stroke: rgba(0,208,255,0.3);
+  --stroke-strong: rgba(0,208,255,0.4);
+
+  --text-primary: #e6f4ff;
+  --text-mid: #9fb5cc;
+  --text-muted: #5a6a7a;
+
+  --accent-1: #00ffe7;
+  --accent-2: #007bff;
+
+  --card-shadow: 0 28px 56px rgba(0,255,255,0.08), 0 6px 18px rgba(0,255,255,0.04);
+  --item-shadow: 0 12px 28px rgba(0,255,255,0.06);
+
+  --radius-card: 32px;
+  --radius-item: 14px;
+  --radius-pill: 28px;
+
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --font-sans: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+
+  --h1-size: 40px;
+  --h1-line: 48px;
+
+  --focus-ring: 3px solid rgba(0,208,255,0.35);
+  --max-card-width: 700px;
+}
+
+/* ------------------------- Base / Body ------------------------- */
+body {
+  font-family: var(--font-sans);
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+  line-height: 1.4;
+}
+
+/* Decorative Background Layers */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(closest-side at 12% 18%, rgba(0,255,255,0.12), transparent 14%),
+    radial-gradient(closest-side at 82% 80%, rgba(123,92,255,0.14), transparent 12%),
+    linear-gradient(180deg, rgba(14,19,30,0.8), rgba(18,22,32,0.9));
+  filter: blur(12px);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 160px),
+    radial-gradient(circle at 20% 15%, rgba(0,208,255,0.25), transparent 8%),
+    radial-gradient(circle at 80% 80%, rgba(123,92,255,0.25), transparent 6%);
+  background-size: auto, 180% 180%, 180% 180%;
+  animation: neon-move 3s ease-in-out infinite alternate;
+}
+
+@keyframes neon-move {
+  0% { background-position: 0 0, 20% 15%, 80% 80%; }
+  50% { background-position: 0 0, 50% 45%, 50% 55%; }
+  100% { background-position: 0 0, 20% 15%, 80% 80%; }
+}
+
+/* ------------------------- Main container / Card ------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--max-card-width);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  width: 100%;
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 40px 40px 50px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--card-border);
+  position: relative;
+  backdrop-filter: blur(12px) saturate(130%);
+}
+
+/* Header Actions */
+.header-actions {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.header-actions svg {
+  stroke: var(--accent-1);
+  fill: none;
+}
+
+/* Title */
+h1 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: var(--h1-size);
+  line-height: var(--h1-line);
+  text-align: center;
+  margin: 8px 0 28px;
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ------------------------- Option List ------------------------- */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0 auto;
+  width: 100%;
+  max-width: 600px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 14px 18px;
+  border-radius: var(--radius-item);
+  background: rgba(20,25,40,0.85);
+  border: 1px solid var(--stroke-strong);
+  box-shadow: var(--item-shadow);
+  cursor: pointer;
+
+  /* Smooth transitions */
+  transition: transform 0.25s ease, 
+              box-shadow 0.25s ease, 
+              border-color 0.25s ease, 
+              background 0.25s ease, 
+              color 0.25s ease;
+}
+
+.item .icon {
+  font-size: 22px;
+  transition: transform 0.25s ease; /* icon can slightly move on hover if needed */
+}
+
+.item .label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-mid);
+  transition: color 0.25s ease;
+}
+
+.item.selected {
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  border: none;
+  color: #fff;
+}
+.item.selected .label {
+  color: #fff;
+}
+
+.item:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-1);
+  box-shadow: 0 22px 40px rgba(0,255,255,0.2);
+}
+
+/* ------------------------- CTA ------------------------- */
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-lg);
+}
+
+.cta {
+  display: inline-block;
+  padding: 12px 28px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  text-decoration: none;
+  box-shadow: 0 10px 30px rgba(0,255,255,0.2);
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.cta:hover {
+  transform: translateY(-3px);
+  opacity: 0.97;
+}
+
+/* Screen reader only link */
+.sr-only-link {
+  position: absolute!important;
+  height:1px; width:1px;
+  overflow:hidden;
+  clip:rect(1px,1px,1px,1px);
+}
+
+
+</style>
+</head>
+
+<body>
+<main class="container" role="main" aria-labelledby="choose-title">
+  <article class="card">
+
+    <!-- Title -->
+    <h1 id="choose-title">Choose Your Platform</h1>
+
+    <!-- Option List -->
+    <section class="list" role="list">
+      <div class="item selected" tabindex="0">
+        <span class="icon">
+          <img src="icons/instagram.png" alt="Instagram" width="20" height="20">
+        </span>
+        <span class="label">Instagram</span>
+      </div>
+
+      <div class="item" tabindex="0">
+        <span class="icon">
+          <img src="icons/twitter.png" alt="Twitter" width="20" height="20">
+        </span>
+        <span class="label">Twitter</span>
+      </div>
+
+      <div class="item" tabindex="0">
+        <span class="icon">
+          <img src="icons/gmail.png" alt="Email" width="20" height="20">
+        </span>
+        <span class="label">Email</span>
+      </div>
+
+      <div class="item" tabindex="0">
+        <span class="icon">
+          <img src="icons/linkedin.png" alt="LinkedIn" width="20" height="20">
+        </span>
+        <span class="label">LinkedIn</span>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="actions">
+      <a class="cta" href="#">Proceed to Content Creation</a>
+    </div>
+
+  </article>
+</main>
+
+<script>
+// Handle selection (highlight clicked platform)
+document.querySelectorAll('.item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.item').forEach(i => i.classList.remove('selected'));
+    item.classList.add('selected');
+  });
+});
+
+// Handle proceed button click
+document.querySelector('.cta').addEventListener('click', function(e) {
+  e.preventDefault();
+
+  const selectedItem = document.querySelector('.item.selected .label');
+  if (!selectedItem) {
+    alert("Please select a platform first");
+    return;
+  }
+
+  // Normalize string
+  const platform = selectedItem.textContent.trim().toLowerCase();
+  localStorage.setItem("selectedPlatform", platform);
+
+  // Debug log
+  console.log("Selected platform:", `"${platform}"`);
+
+  // Redirect based on platform
+  if (platform === "email") {
+    console.log("Redirecting to page5.html...");
+    window.location.href = "page5.html";
+  } else {
+    console.log("Redirecting to page4.html...");
+    window.location.href = "page4.html";
+  }
+});
+</script>
+
+</body>
+</html>

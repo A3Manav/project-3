@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Home — Welcome</title>
+<link rel="stylesheet" href="path/to/style.css" />
+<!-- Fonts: Playfair Display (heading approx) + Inter (UI) -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<!-- <style>
+/* ==========================================================================
+   Home.html — Updated version with darker background + extra patterns
+   ========================================================================== */
+
+/* ---------- Reset ---------- */
+:root{
+  /* Color tokens (darkened background) */
+  --bg-0: #d8edf7;              /* slightly darker blue page background */
+  --bg-1: linear-gradient(180deg, rgba(218,238,248,1) 0%, rgba(230,245,252,1) 60%); /* darker gradient */
+  --card-bg: rgba(255,255,255,0.98);
+  --accent-1: #00b4a6; 
+  --accent-2: #2bb8ff; 
+  --accent-outline: #1f9ee9;
+  --text-primary: #0b2b55; 
+  --text-secondary: #5b6f86; 
+  --muted: #9aa8b6; 
+  --shadow-1: 0 12px 30px rgba(12,40,80,0.10), 0 2px 8px rgba(12,40,80,0.06);
+  --shadow-2: 0 6px 18px rgba(12,40,80,0.07);
+  --radius-card: 28px;
+  --radius-btn: 28px;
+  --radius-icon: 999px;
+  --gap: 16px;
+  --container-max: 680px; 
+  --focus: 3px solid rgba(43,155,255,0.14);
+  --glass-border: 1px solid rgba(255,255,255,0.6);
+
+  /* Typographic scale */
+  --h1-size: 48px;     
+  --h1-line: 52px;
+  --subtitle-size: 16px;
+  --btn-size: 16px;
+  --ui-size: 14px;
+
+  /* shadows */
+  --card-outline-shadow: 0 24px 40px rgba(20,56,102,0.09), inset 0 1px 0 rgba(255,255,255,0.6);
+}
+/* 1. Neon Cyber Blue */
+/* :root {
+  --bg-0: #0a0f1c;
+  --bg-1: linear-gradient(180deg, #0a0f1c 0%, #111a2e 100%);
+  --card-bg: rgba(18,25,44,0.9);
+  --accent-1: #00ffe7; 
+  --accent-2: #007bff; 
+  --accent-outline: #00c8ff;
+  --text-primary: #e6f4ff;
+  --text-secondary: #9fb5cc;
+  --muted: #5a6a7a;
+  --shadow-1: 0 12px 30px rgba(0,255,255,0.08);
+  --shadow-2: 0 6px 18px rgba(0,255,255,0.05);
+  --card-outline-shadow: 0 24px 40px rgba(0,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.08);
+} */
+
+/* Basic reset */
+* { box-sizing: border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  background: var(--bg-0);
+  color:var(--text-primary);
+  -webkit-text-size-adjust:100%;
+  line-height:1.3;
+}
+
+/* Page background with darker gradients + added dotted mesh */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  background:
+    radial-gradient(closest-side at 10% 20%, rgba(255,255,255,0.45), rgba(255,255,255,0) 18%),
+    radial-gradient(closest-side at 85% 85%, rgba(255,255,255,0.30), rgba(255,255,255,0) 22%),
+    linear-gradient(180deg, #d8edf7 0%, #eaf6fc 60%);
+  filter: blur(6px);
+  opacity:1;
+}
+
+/* Extra dotted pattern + diagonal lines overlay */
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background-image:
+    /* diagonal lines */
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 1px, rgba(255,255,255,0) 1px 120px),
+    /* radial bokeh spots */
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,0.08), transparent 8%),
+    radial-gradient(circle at 80% 80%, rgba(255,255,255,0.06), transparent 6%),
+    /* NEW dotted mesh */
+    radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: auto, auto, auto, 40px 40px; /* dotted mesh size */
+  opacity:0.95;
+  pointer-events:none;
+  mix-blend-mode: normal;
+}
+
+/* ---------- Layout ---------- */
+.container {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:48px 20px;
+}
+
+/* Card (the white rounded centered UI) */
+.card {
+  width: min(calc(100% - 48px), var(--container-max));
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-outline-shadow);
+  padding: 46px 42px;
+  position: relative;
+  overflow: visible;
+  border: 1px solid rgba(255,255,255,0.4);
+  backdrop-filter: blur(6px);
+}
+
+/* top-right nav icons */
+.header-actions{
+  position:absolute;
+  top:18px;
+  right:18px;
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+/* simple icon button */
+.icon-btn{
+  width:40px;height:40px;border-radius:8px;
+  display:inline-grid;place-items:center;
+  line-height:0;
+  background: transparent;
+  border: none;
+  cursor:pointer;
+}
+.icon-btn svg{ width:18px;height:18px; color:var(--accent-outline); }
+
+/* Glow animation keyframes */
+/* Keyframes for consistent glow */
+@keyframes glow {
+  0%   { box-shadow: 0 0 12px rgba(43,155,255,0.5); }
+  100% { box-shadow: 0 0 48px rgba(43,155,255,0.9); }
+}
+
+
+
+/* content layout */
+.card-main{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+}
+
+/* Hero title */
+h1{
+  margin:0;
+  font-family: "Playfair Display", serif;
+  font-weight:700;
+  color:var(--text-primary);
+  font-size:var(--h1-size);
+  line-height:var(--h1-line);
+  letter-spacing: -0.6px;
+  text-align:center;
+}
+
+/* subtitle */
+.lead{
+  margin:0;
+  color:var(--text-secondary);
+  font-size:var(--subtitle-size);
+  line-height:1.5;
+  text-align:center;
+  max-width:520px;
+}
+
+/* Buttons row */
+.actions{
+  display:flex;
+  gap:18px;
+  margin-top:6px;
+  align-items:center;
+  justify-content:center;
+}
+
+/* Primary pill button with strong gradient & soft shadow */
+.btn{
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border-radius:var(--radius-btn);
+  padding:14px 28px;
+  font-size:var(--btn-size);
+  font-weight:600;
+  cursor:pointer;
+  text-decoration:none;
+  transition:transform .14s ease, box-shadow .14s ease, opacity .12s;
+  border: none;
+  outline: none;
+  min-height:48px;
+}
+
+/* Primary button */
+.btn-primary {
+  background: linear-gradient(90deg, var(--accent-1) 6%, var(--accent-2) 100%);
+  color: white;
+  box-shadow: 0 6px 16px rgba(43,155,255,0.2); /* already visible shadow */
+}
+
+/* Secondary outlined button */
+.btn-outline{
+  background: transparent;
+  color: var(--accent-outline);
+  border: 2px solid rgba(34,150,240,0.12);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 6px 18px rgba(16,52,90,0.03);
+  backdrop-filter: blur(2px);
+  padding-left:26px;
+  padding-right:26px;
+}
+.btn-primary:hover {
+  animation: glow 0.8s ease-in-out infinite alternate; /* faster */
+  transform: scale(1.04); /* slightly bigger for effect */
+}
+.btn-outline {
+  background: transparent;
+  color: var(--accent-outline);
+  border: 2px solid rgba(34,150,240,0.25);
+  box-shadow: 0 4px 10px rgba(43,155,255,0.12); /* base shadow added */
+  backdrop-filter: blur(2px);
+}
+.btn-outline:hover {
+ animation: glow 0.8s ease-in-out infinite alternate; /* faster */
+  transform: scale(1.04); /* slightly bigger for effect */
+}
+/* tertiary helper text */
+.helper{
+  margin-top:6px;
+  color:var(--muted);
+  font-size:13px;
+  text-align:center;
+}
+
+/* small decorative underline / separator */
+.decor {
+  width:60px;
+  height:4px;
+  border-radius:6px;
+  background: linear-gradient(90deg, rgba(43,155,255,0.12), rgba(0,180,166,0.12));
+  margin-top:10px;
+}
+
+/* Focus states */
+.btn:focus, .icon-btn:focus { box-shadow: var(--focus); border-radius:var(--radius-btn); outline: none; }
+:focus { outline-offset:3px; }
+
+/* ---------- Responsive typography/layout ---------- */
+@media (min-width: 768px){
+  :root{
+    --h1-size: 64px;
+    --h1-line: 72px;
+    --container-max: 760px;
+  }
+  .card { padding:56px 56px; border-radius:36px; }
+  h1 { font-size: var(--h1-size); line-height:var(--h1-line); }
+}
+
+@media (min-width: 1200px){
+  :root{
+    --h1-size: 72px;
+    --h1-line: 80px;
+    --container-max: 820px;
+  }
+  .card { padding:64px 72px; border-radius:36px; }
+}
+
+/* Utility helpers */
+.visually-hidden{
+  position:absolute!important;
+  height:1px;width:1px;
+  overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap;
+}
+
+/* subtle glow below card */
+.card::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:-36px;
+  transform:translateX(-50%);
+  width:70%;
+  height:80px;
+  filter: blur(28px);
+  background: radial-gradient(closest-side, rgba(43,155,255,0.08), rgba(43,155,255,0));
+  z-index:-1;
+  border-radius:40%;
+}
+
+/* Ensure buttons responsive */
+@media (max-width:767px){
+  .btn { min-width:160px; padding:12px 18px; }
+  .card { padding:34px 22px; border-radius:22px; }
+  h1 { font-size:36px; line-height:40px; }
+}
+</style> -->
+
+<style>
+/* ==========================================================================
+   Home.html — Neon Dark Futuristic Theme
+   ========================================================================== */
+
+/* ---------- Reset ---------- */
+:root {
+  /* Backgrounds */
+  --bg-0: #0a0f1c;
+  --bg-1: linear-gradient(180deg, #0a0f1c 0%, #111a2e 100%);
+  --card-bg: rgba(20, 25, 40, 0.85); /* Updated futuristic card background */
+  --card-border: rgba(0, 208, 255, 0.25);
+
+  /* Text */
+  --text-primary: #e6f4ff;
+  --text-secondary: #9fb5cc;
+  --text-muted: #5a6a7a;
+
+  /* Futuristic neon accents */
+  --accent-1: #00ffe7;
+  --accent-2: #007bff;
+  --accent-outline: #00c8ff;
+
+  /* Shadows */
+  --shadow-1: 0 12px 30px rgba(0,255,255,0.08);
+  --shadow-2: 0 6px 18px rgba(0,255,255,0.05);
+  --card-outline-shadow: 0 24px 40px rgba(0,255,255,0.1), inset 0 1px 0 rgba(0,208,255,0.25);
+
+  /* Radius */
+  --radius-card: 28px;
+  --radius-btn: 28px;
+  --radius-icon: 999px;
+
+  /* Sizes */
+  --h1-size: 48px;
+  --h1-line: 54px;
+  --subtitle-size: 16px;
+  --btn-size: 16px;
+  --ui-size: 14px;
+
+  /* Misc */
+  --container-max: 700px;
+  --focus: 3px solid rgba(0,208,255,0.35);
+}
+
+/* ------------------------- Base / Body ------------------------- */
+* { box-sizing: border-box; }
+html,body{ height:100%; margin:0; }
+body {
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+  background: var(--bg-1);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+  line-height: 1.4;
+}
+
+/* Decorative Background Layers */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(closest-side at 12% 18%, rgba(0,255,255,0.12), transparent 16%),
+    radial-gradient(closest-side at 82% 80%, rgba(123,92,255,0.14), transparent 14%),
+    linear-gradient(180deg, rgba(14,19,30,0.8), rgba(18,22,32,0.9));
+  filter: blur(20px);
+}
+
+/* Animated neon background */
+@keyframes neon-move {
+  0% {
+    background-position: 0 0, 20% 15%, 80% 80%;
+  }
+  50% {
+    background-position: 0 0, 50% 45%, 50% 55%; /* bigger shift */
+  }
+  100% {
+    background-position: 0 0, 20% 15%, 80% 80%;
+  }
+}
+
+@keyframes neon-flicker {
+  0%, 100% { opacity: 1; }
+  40% { opacity: 0.8; }
+  60% { opacity: 0.6; }
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 160px),
+    radial-gradient(circle at 20% 15%, rgba(0,208,255,0.25), transparent 12%), /* stronger cyan glow */
+    radial-gradient(circle at 80% 80%, rgba(123,92,255,0.25), transparent 10%); /* stronger purple glow */
+  background-size: auto, 180% 180%, 180% 180%;
+  animation: neon-move 3s ease-in-out infinite alternate; /* faster */
+}
+
+/* Hover Effects: Buttons trigger stronger glow + flicker */
+.btn:hover ~ body::after,
+.btn:focus ~ body::after {
+  background-image:
+    repeating-linear-gradient(135deg, rgba(255,255,255,0.08) 0 1px, transparent 1px 160px),
+    radial-gradient(circle at 20% 15%, rgba(0,208,255,0.5), transparent 18%),
+    radial-gradient(circle at 80% 80%, rgba(123,92,255,0.5), transparent 15%);
+  animation: neon-move 3s ease-in-out infinite alternate, neon-flicker 0.4s linear 2;
+}
+
+/* ------------------------- Main container / Card ------------------------- */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+.card {
+  width: 100%;
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 46px 42px 56px;
+  box-shadow: var(--card-outline-shadow);
+  border: 1px solid var(--card-border);
+  position: relative;
+  backdrop-filter: blur(18px) saturate(130%);
+  z-index: 2;
+}
+
+/* Header Actions */
+.header-actions {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.header-actions .icon-btn {
+  background: transparent;
+  border: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.header-actions .icon-btn:hover {
+  background: rgba(0,255,255,0.08);
+}
+.header-actions svg {
+  stroke: var(--accent-1);
+  fill: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* Title */
+h1 {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: var(--h1-size);
+  line-height: var(--h1-line);
+  text-align: center;
+  margin: 8px 0 16px;
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Subtitle */
+.lead {
+  margin: 0;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: var(--subtitle-size);
+  line-height: 1.6;
+}
+
+/* ------------------------- CTA Buttons ------------------------- */
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 28px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: var(--radius-btn);
+  font-size: var(--btn-size);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  min-height: 48px;
+  transition: transform .18s ease, box-shadow .18s ease, opacity .12s;
+}
+.btn svg { flex-shrink: 0; }
+
+/* Primary button */
+.btn-primary {
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(0,255,255,0.25);
+}
+.btn-primary:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 24px rgba(0,255,255,0.5), 0 0 48px rgba(123,92,255,0.5);
+}
+
+/* Outline button */
+.btn-outline {
+  background: transparent;
+  color: var(--accent-outline);
+  border: 2px solid var(--accent-outline);
+  box-shadow: inset 0 0 10px rgba(0,255,255,0.15);
+}
+.btn-outline:hover {
+  transform: scale(1.05);
+  background: rgba(0,255,255,0.08);
+  box-shadow: 0 0 20px rgba(0,255,255,0.5);
+}
+
+/* Helper */
+.helper {
+  margin-top: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+.decor {
+  width: 60px;
+  height: 4px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  margin: 12px auto 0;
+}
+
+/* Screen reader only link */
+.visually-hidden {
+  position: absolute!important;
+  height:1px; width:1px;
+  overflow: hidden;
+  clip: rect(1px,1px,1px,1px);
+}
+
+/* Responsive adjustments */
+@media (min-width: 768px){
+  :root {
+    --h1-size: 64px;
+    --h1-line: 72px;
+    --container-max: 760px;
+  }
+  .card { padding: 56px 56px; border-radius: 36px; }
+}
+@media (min-width: 1200px){
+  :root {
+    --h1-size: 72px;
+    --h1-line: 80px;
+    --container-max: 820px;
+  }
+  .card { padding: 64px 72px; border-radius: 40px; }
+}
+</style>
+
+
+</head>
+<body>
+  <header class="visually-hidden" aria-hidden="false">
+    <h1>Welcome — Landing</h1>
+  </header>
+
+  <main class="container" role="main" aria-labelledby="hero-title">
+    <section class="card" aria-label="Welcome card">
+
+
+      <div class="card-main">
+        <h1 id="hero-title">Welcome</h1>
+        <p class="lead" id="hero-subtitle">Craft &amp; Manage Personalized Content Effortlessly</p>
+        <div class="actions" role="region" aria-label="Primary actions">
+          <a href="page2.html" class="btn btn-primary" role="button" aria-label="Register Company">
+              <path d="M5 12h14M12 5l7 7-7 7" stroke="rgba(255,255,255,0.98)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <span>Register Company</span>
+          </a>
+
+          <a href="#" class="btn btn-outline" role="button" aria-label="Login Existing Account">
+              <path d="M15 3v4a4 4 0 0 1 0 8v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.9"/>
+              <path d="M8 7v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.9"/>
+            </svg>
+            <span>Login Existing Account</span>
+          </a>
+        </div>
+
+        <div class="helper" aria-hidden="false">New here? Get started in minutes</div>
+        <div class="decor" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="visually-hidden" aria-hidden="true">
+    <p>Footer</p>
+  </footer>
+  <script src="javascript/api.js"></script>
+  <script src="javascript/app.js"></script>
+</body>
+</html>
+
