@@ -117,7 +117,7 @@ body::after {
   border-radius: var(--radius-card);
   box-shadow: var(--card-outline-shadow);
   border: 1px solid var(--card-border);
-  padding: 28px;
+  padding: 8px 16px 16px;
   backdrop-filter: blur(18px) saturate(130%);
   position: relative;
   z-index: 2;
@@ -126,6 +126,7 @@ body::after {
 .studio h1 {
   font-family: "Playfair Display", serif;
   font-weight: 700;
+  transform: translateY(-4px); 
   font-size: var(--h1-size);
   line-height: var(--h1-line);
   text-align: center;
@@ -219,6 +220,48 @@ input:focus, select:focus, textarea:focus {
   color: var(--text-primary);
 }
 .preview p { color: var(--text-muted); font-size: 14px; }
+/* ---------- Tabs Styling ---------- */
+.preview-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(0,15,30,0.7);
+  border: 1px solid rgba(0,208,255,0.2);
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(0,255,255,0.25);
+}
+
+.tab-content {
+  display: none;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 10px 4px;
+  background: rgba(0,15,30,0.45);
+  border-radius: var(--radius-input);
+  border: 1px solid rgba(0,208,255,0.1);
+  font-family: "Courier New", monospace;
+  color: var(--text-primary);
+}
+
+.tab-content.active {
+  display: block;
+}
+
 
 /* ---------- Responsive ---------- */
 @media(max-width: 980px) {
@@ -278,14 +321,26 @@ input:focus, select:focus, textarea:focus {
               <option value="sw">Swahili</option>
             </select>
           </div>
-          <button type="submit">Generate Content</button>
+        <button id="generate-btn" type="submit">Generate Content</button>
         </form>
       </aside>
 
       <!-- Right Preview -->
-      <article class="preview" id="preview-panel" aria-labelledby="preview-heading">
-        <p>⚡ Social content preview will appear here after generation.</p>
-      </article>
+        <article class="preview" id="preview-panel" aria-labelledby="preview-heading">
+          <!-- Tabs -->
+          <div class="preview-tabs">
+            <button class="tab-btn active" data-tab="preview">Preview</button>
+            <button class="tab-btn" data-tab="code">Code</button>
+          </div>
+
+          <!-- Tab Content -->
+          <div class="tab-content active" id="preview">
+            <p>⚡ Social content preview will appear here after generation.</p>
+          </div>
+          <div class="tab-content" id="code">
+            <pre><code>// Generated content code will appear here.</code></pre>
+          </div>
+        </article>
 
     </section>
   </main>

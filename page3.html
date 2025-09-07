@@ -482,12 +482,20 @@ h1 {
         <span class="label">Email</span>
       </div>
 
-      <div class="item" tabindex="0">
-        <span class="icon">
-          <img src="icons/linkedin.png" alt="LinkedIn" width="20" height="20">
-        </span>
-        <span class="label">LinkedIn</span>
-      </div>
+     <div class="item" tabindex="0">
+      <span class="icon">
+        <img src="icons/whatsapp.png" alt="WhatsApp" width="20" height="20">
+      </span>
+      <span class="label">WhatsApp</span>
+    </div>
+
+    <div class="item" tabindex="0">
+      <span class="icon">
+        <img src="icons/Wechat.png" alt="Wechat" width="20" height="20">
+      </span>
+      <span class="label">WeChat</span>
+    </div>
+
     </section>
 
     <!-- CTA -->
@@ -498,42 +506,6 @@ h1 {
   </article>
 </main>
 
-<script>
-// Handle selection (highlight clicked platform)
-document.querySelectorAll('.item').forEach(item => {
-  item.addEventListener('click', () => {
-    document.querySelectorAll('.item').forEach(i => i.classList.remove('selected'));
-    item.classList.add('selected');
-  });
-});
-
-// Handle proceed button click
-document.querySelector('.cta').addEventListener('click', function(e) {
-  e.preventDefault();
-
-  const selectedItem = document.querySelector('.item.selected .label');
-  if (!selectedItem) {
-    alert("Please select a platform first");
-    return;
-  }
-
-  // Normalize string
-  const platform = selectedItem.textContent.trim().toLowerCase();
-  localStorage.setItem("selectedPlatform", platform);
-
-  // Debug log
-  console.log("Selected platform:", `"${platform}"`);
-
-  // Redirect based on platform
-  if (platform === "email") {
-    console.log("Redirecting to page5.html...");
-    window.location.href = "page5.html";
-  } else {
-    console.log("Redirecting to page4.html...");
-    window.location.href = "page4.html";
-  }
-});
-</script>
-
+<script src="javascript/app.js"></script>
 </body>
 </html>

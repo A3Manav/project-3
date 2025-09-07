@@ -293,39 +293,7 @@ h1 {
       </form>
     </section>
   </main>
-  <script>
-    // javascript/page2.js
-document.addEventListener("DOMContentLoaded", () => {
-  const registrationForm = document.getElementById("registration-form");
+  <script src="javascript/app.js"></script>
 
-  if (registrationForm) {
-    registrationForm.addEventListener("submit", (e) => {
-      e.preventDefault(); // Prevent default form submit
-
-      // Collect form data
-      const companyData = {
-        companyName: document.getElementById("company-name").value.trim(),
-        companyMission: document.getElementById("company-mission").value.trim(),
-        targetAudience: document.getElementById("target-audience").value.trim(),
-        files: {
-          productService: document.getElementById("product-service-file").files[0]?.name || '',
-          profile: document.getElementById("profile-file").files[0]?.name || '',
-          styleGuide: document.getElementById("style-guide-file").files[0]?.name || ''
-        }
-      };
-
-      // Save to localStorage
-      localStorage.setItem("companyData", JSON.stringify(companyData));
-
-      // Optional confirmation
-      alert("✅ Company data saved successfully!");
-
-      // Redirect to page3.html
-      window.location.href = "page3.html"; // Update with your actual page 3 filename
-    });
-  }
-});
-
-  </script>
 </body>
 </html>
