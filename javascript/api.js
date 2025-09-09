@@ -324,7 +324,7 @@ const languageMap = {
 };
 
 // -------------------------------
-// General fetch wrapper
+// General API Wrapper
 // -------------------------------
 const API = {
   /**
@@ -334,14 +334,12 @@ const API = {
    * @param {boolean} isHtml - True if response is HTML, false for JSON
    * @returns {Promise<Object|string>} - Response
    */
-  request: async (endpoint, payload, isHtml = false) => {
+  request: async (endpoint, payload = {}, isHtml = false) => {
     console.log(`[API] Request → ${endpoint}`, payload);
 
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
 
@@ -352,34 +350,56 @@ const API = {
     return isHtml ? response.text() : response.json();
   },
 
+  /**
+   * Generic GET request (used for final render)
+   * @param {string} endpoint - API endpoint
+   * @returns {Promise<string>} - HTML response
+   */
+  get: async (endpoint) => {
+    console.log(`[API] GET → ${endpoint}`);
+    const response = await fetch(`${API_BASE_URL}${endpoint}`);
+    if (!response.ok) {
+      throw new Error(`Network error: ${response.status} ${response.statusText}`);
+    }
+    return response.text();
+  },
+
   // ===============================
   // Page5: Email Content API Calls
   // ===============================
 
   /**
-   * Generate email content (JSON)
-   * @param {Object} data - Payload as per backend schema
+   * Generate email draft
    */
   generateEmailContent: async (data) => {
     return API.request("/generate_email_content/run-graph", data);
   },
 
   /**
-   * Preview email content (JSON)
-   * @param {Object} data - Payload as per backend schema
+   * Render email before human review
    */
-  previewEmail: async (data) => {
-    return API.request("/generate_email_content/preview", data);
+  renderEmailBeforeReview: async (data) => {
+    return API.request("/generate_email_content/render-email-before-human-review", data, true);
+  },
+
+  /**
+   * Submit human review (approve or feedback)
+   */
+  reviewEmailDraft: async (data) => {
+    return API.request("/generate_email_content/review", data);
+  },
+
+  /**
+   * Render final email after approval
+   */
+  renderEmailAfterReview: async () => {
+    return API.get("/generate_email_content/render-email-after-human-review");
   },
 
   // ===============================
   // Page4: Social Content API Call
   // ===============================
 
-  /**
-   * Generate social media content (HTML)
-   * @param {Object} data - {platform, prompt, targetLanguage, companyName, audienceAge, productName}
-   */
   generateSocialContent: async (data) => {
     const payload = {
       platform: [data.platform || "Instagram"], // must be array
@@ -398,12 +418,8 @@ const API = {
   },
 
   // ===============================
-  // Page2: File upload for RAG
+  // Page2: File Upload for RAG
   // ===============================
-  /**
-   * Upload PDF for RAG ingestion
-   * @param {File} file
-   */
   uploadFileForRAG: async (file) => {
     const formData = new FormData();
     formData.append('file', file);
@@ -419,25 +435,6 @@ const API = {
 
     return response.json();
   }
-
-  // ------------------------------
-  // Optional Mock Fallback (commented)
-  // ------------------------------
-  /*
-  request: async (endpoint, payload) => {
-    console.log(`[API MOCK] Request → ${endpoint}`, payload);
-    return new Promise(resolve => {
-      setTimeout(() => {
-        resolve({
-          success: true,
-          endpoint,
-          payload,
-          generatedText: `✨ Mocked content for ${endpoint} with prompt: "${payload.prompt}"`
-        });
-      }, 1200);
-    });
-  }
-  */
 };
 
 // ===============================
@@ -447,9 +444,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const socialForm = document.getElementById("content-form");
   const previewPanel = document.getElementById("preview-panel");
 
-  if (!socialForm) return; // Only initialize on page4
+  if (!socialForm) return;
 
-  // Auto-fill saved data
+  // Restore saved values
   const savedCompany = JSON.parse(localStorage.getItem("companyData"));
   const savedPlatform = localStorage.getItem("selectedPlatform");
   if (savedPlatform) document.getElementById("platform").value = savedPlatform;
@@ -458,7 +455,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("audience-group").value = savedCompany.targetAudience;
   }
 
-  // Handle form submit
+  // Handle submit
   socialForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const platform = document.getElementById("platform").value;
@@ -496,148 +493,6 @@ document.addEventListener("DOMContentLoaded", () => {
     } finally {
       btn.disabled = false;
       btn.textContent = "Generate Content";
-    }
-  });
-});
-
-// ===============================
-// Page5: Email Content Form Hook
-// ===============================
-// document.addEventListener("DOMContentLoaded", () => {
-//   const emailForm = document.querySelector(".inputs form");
-//   const generateBtn = document.getElementById("generate-email");
-//   const previewPanel = document.getElementById("preview-panel");
-
-//   if (!emailForm || !generateBtn) return; // Only initialize on page5
-
-//   emailForm.addEventListener("submit", (e) => e.preventDefault());
-
-//   generateBtn.addEventListener("click", async () => {
-//     const raw = {
-//       userPrompt: document.getElementById("prompt").value.trim(),
-//       companyName: document.getElementById("company-name").value.trim(),
-//       campaignGoal: document.getElementById("campaign-goal").value.trim(),
-//       emailType: document.getElementById("email-type").value.trim(),
-//       emailGoal: document.getElementById("email-goal") ? document.getElementById("email-goal").value.trim() : "awareness",
-//       senderName: document.getElementById("sender-name").value.trim(),
-//       senderTitle: document.getElementById("sender-title") ? document.getElementById("sender-title").value.trim() : "Marketing Manager",
-//       senderEmail: document.getElementById("sender-email").value.trim(),
-//       targetLanguage: document.getElementById("target-language") ? document.getElementById("target-language").value : "en"
-//     };
-
-//     if (!raw.userPrompt || !raw.companyName || !raw.campaignGoal) {
-//       alert("Please fill in all required fields.");
-//       return;
-//     }
-
-//     const payload = {
-//       segment_id: 0,
-//       user_prompt: raw.userPrompt,
-//       target_language: languageMap[raw.targetLanguage] || "english",
-//       campaign_goal: raw.campaignGoal,
-//       email_type: raw.emailType || "promo",
-//       email_goal: raw.emailGoal,
-//       sender_info: [
-//         { name: raw.senderName, title: raw.senderTitle, email: raw.senderEmail }
-//       ],
-//       user_content: {
-//         company_name: raw.companyName,
-//         campaign_goal: raw.campaignGoal
-//       }
-//     };
-
-//     console.log("[API] Final Email Payload:", payload);
-
-//     generateBtn.disabled = true;
-//     generateBtn.textContent = "Generating...";
-
-//     try {
-//       const response = await API.generateEmailContent(payload);
-//       console.log("[API] Email content response:", response);
-
-//       if (response.generatedText) alert(response.generatedText);
-//     } catch (err) {
-//       console.error("[API] Error generating email content", err);
-//       alert("❌ Failed to generate email content");
-//     } finally {
-//       generateBtn.disabled = false;
-//       generateBtn.textContent = "Generate Email";
-//     }
-//   });
-// });
-
-document.addEventListener("DOMContentLoaded", () => {
-  // Grab references safely
-  const emailForm = document.querySelector(".inputs form");
-  const generateBtn = document.getElementById("generate-email");
-  const previewPanel = document.getElementById("preview-panel");
-
-  // Exit if this page does not have the email form or button
-  if (!emailForm || !generateBtn) return;
-
-  // Prevent default form submission
-  emailForm.addEventListener("submit", (e) => e.preventDefault());
-
-  generateBtn.addEventListener("click", async () => {
-    // Collect all input values safely using optional chaining
-    const raw = {
-      userPrompt: document.getElementById("prompt")?.value.trim() || "",
-      companyName: document.getElementById("company-name")?.value.trim() || "",
-      campaignGoal: document.getElementById("campaign-goal")?.value.trim() || "",
-      emailType: document.getElementById("email-type")?.value.trim() || "",
-      emailGoal: document.getElementById("email-goal")?.value.trim() || "awareness",
-      senderName: document.getElementById("sender-name")?.value.trim() || "",
-      senderTitle: document.getElementById("sender-title")?.value.trim() || "Marketing Manager",
-      senderEmail: document.getElementById("sender-email")?.value.trim() || "",
-      targetLanguage: document.getElementById("target-language")?.value || "en"
-    };
-
-    // Basic validation
-    if (!raw.userPrompt || !raw.companyName || !raw.campaignGoal) {
-      alert("Please fill in all required fields.");
-      return;
-    }
-
-    const payload = {
-      segment_id: 0,
-      user_prompt: raw.userPrompt,
-      target_language: languageMap[raw.targetLanguage] || "english",
-      campaign_goal: raw.campaignGoal,
-      email_type: raw.emailType || "promo",
-      email_goal: raw.emailGoal,
-      sender_info: [
-        { name: raw.senderName, title: raw.senderTitle, email: raw.senderEmail }
-      ],
-      user_content: {
-        company_name: raw.companyName,
-        campaign_goal: raw.campaignGoal
-      }
-    };
-
-    console.log("[API] Final Email Payload:", payload);
-
-    // Safely disable button if it exists
-    if (generateBtn) {
-      generateBtn.disabled = true;
-      generateBtn.textContent = "Generating...";
-    }
-
-    try {
-      const response = await API.generateEmailContent(payload);
-      console.log("[API] Email content response:", response);
-
-      if (response?.generatedText && previewPanel) {
-        previewPanel.innerHTML = response.generatedText;
-      }
-    } catch (err) {
-      console.error("[API] Error generating email content", err);
-      alert("❌ Failed to generate email content");
-    } finally {
-      // Safely re-enable button
-      if (generateBtn) {
-        generateBtn.disabled = false;
-        generateBtn.textContent = "Generate Email";
-      }
     }
   });
 });

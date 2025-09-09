@@ -459,11 +459,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 // page4.html
-
-// app.js
 document.addEventListener("DOMContentLoaded", () => {
   // -------------------------------
-  // Grab references to all input elements
+  // Grab references to inputs & UI elements
   // -------------------------------
   const platformInput = document.getElementById("platform");
   const companyNameInput = document.getElementById("company-name");
@@ -472,13 +470,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const targetLanguageSelect = document.getElementById("target-language");
   const contentForm = document.getElementById("content-form");
   const previewPanel = document.getElementById("preview-panel");
-  const studioTitle = document.getElementById("studio-title");
+  const codePanel = document.getElementById("code-panel");
+  const heading = document.querySelector("h2");
 
-  // -------------------------------
-  // Tab references
-  // -------------------------------
-  const tabButtons = document.querySelectorAll(".tab-btn");
-  const tabContents = document.querySelectorAll(".tab-content");
+  const tabButtons = document.querySelectorAll(".tab");
 
   // -------------------------------
   // Populate readonly fields from localStorage
@@ -494,97 +489,190 @@ document.addEventListener("DOMContentLoaded", () => {
   if (selectedPlatform) {
     const formattedPlatform = selectedPlatform.charAt(0).toUpperCase() + selectedPlatform.slice(1);
     platformInput.value = formattedPlatform;
+    if (heading) heading.textContent = `${formattedPlatform} Content Studio`;
+  } else {
+    if (heading) heading.textContent = "Social Content Studio";
+  }
 
-    if (studioTitle) {
-      studioTitle.textContent = `${formattedPlatform} Content Studio`;
+  // -------------------------------
+  // Tab switching logic
+  // -------------------------------
+  tabButtons.forEach(tab => {
+    tab.addEventListener("click", () => {
+      tabButtons.forEach(t => {
+        t.classList.remove("active");
+        t.setAttribute("aria-selected", "false");
+      });
+      tab.classList.add("active");
+      tab.setAttribute("aria-selected", "true");
+
+      previewPanel.hidden = tab.id !== "tab-preview";
+      codePanel.hidden = tab.id !== "tab-code";
+    });
+  });
+
+  // -------------------------------
+  // Human feedback container
+  // -------------------------------
+  const humanFeedback = document.createElement("div");
+  humanFeedback.id = "human-feedback";
+  humanFeedback.style.display = "none";
+  humanFeedback.style.marginTop = "20px";
+  previewPanel.parentNode.appendChild(humanFeedback);
+
+  // -------------------------------
+  // Loading spinner helper with neon glow
+  // -------------------------------
+  function showLoading(message = "Loading...") {
+    previewPanel.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px; padding:20px;">
+        <div class="spinner-neon"></div>
+        <span style="color:#0ff; font-weight:600;">${message}</span>
+      </div>
+    `;
+    codePanel.textContent = "// Loading...";
+    tabButtons.forEach(b => b.classList.remove("active"));
+    const previewTab = document.getElementById("tab-preview");
+    previewTab.classList.add("active");
+    previewTab.setAttribute("aria-selected", "true");
+    previewPanel.hidden = false;
+    codePanel.hidden = true;
+  }
+
+  // Spinner styles
+  const style = document.createElement("style");
+  style.innerHTML = `
+    @keyframes spin { 0% { transform: rotate(0deg);} 100% { transform: rotate(360deg);} }
+    @keyframes pulse { 
+      0% { box-shadow: 0 0 5px #0ff, 0 0 10px #0ff50; }
+      50% { box-shadow: 0 0 15px #0ff, 0 0 25px #0ff80; }
+      100% { box-shadow: 0 0 5px #0ff, 0 0 10px #0ff50; }
+    }
+    .spinner-neon {
+      width: 24px; height: 24px;
+      border: 3px solid #0ff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite, pulse 1.5s ease-in-out infinite;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // -------------------------------
+  // Generate Social Media Content
+  // -------------------------------
+  async function generateContent() {
+    const platform = platformInput.value.trim();
+    const companyName = companyNameInput.value.trim();
+    const audienceGroup = audienceGroupInput.value.trim();
+    const prompt = promptInput.value.trim();
+    const targetLanguage = targetLanguageSelect.value;
+
+    if (!prompt || !companyName || !audienceGroup || !targetLanguage) {
+      alert("Please fill all required fields and select a target language.");
+      return;
+    }
+
+    try {
+      showLoading("Generating content...");
+
+      const runGraphRes = await API.generateSocialContent({
+        platform,
+        companyName,
+        audienceAge: audienceGroup,
+        prompt,
+        targetLanguage,
+        productName: "Default Product"
+      });
+
+      console.log("[API] run-graph response:", runGraphRes);
+
+      if (typeof runGraphRes === "string") {
+        previewPanel.innerHTML = runGraphRes;
+        codePanel.textContent = runGraphRes;
+        document.getElementById("tab-preview").click();
+        return;
+      }
+
+      if (!runGraphRes.success) {
+        console.error("❌ Generation failed:", runGraphRes.error);
+        alert("Content generation failed: " + runGraphRes.error);
+        previewPanel.innerHTML = "<p>❌ Generation failed</p>";
+        codePanel.textContent = "";
+        return;
+      }
+
+      const draftId = runGraphRes.draft_id;
+
+      showLoading("Rendering draft for human review...");
+      const beforeReviewRes = await API.request(
+        `/generate_content/render-${selectedPlatform.toLowerCase()}-before-human-review`,
+        { draft_id: draftId },
+        true
+      );
+
+      previewPanel.innerHTML = beforeReviewRes || "<p>No preview available</p>";
+      codePanel.textContent = beforeReviewRes || "No code available";
+      document.getElementById("tab-preview").click();
+
+      // Human feedback buttons
+      humanFeedback.style.display = "block";
+      humanFeedback.innerHTML = `
+        <p>Do you approve this draft?</p>
+        <button id="approve-btn">✅ Approve & Post</button>
+        <button id="revise-btn">✏️ Revise (Give Feedback)</button>
+      `;
+
+      // ✅ Attach listeners AFTER buttons exist
+      document.getElementById("approve-btn").addEventListener("click", async () => {
+        try {
+          await API.request("/generate_content/review", { draft_id: draftId, approved: true });
+          alert("✅ Approved and posted!");
+        } catch (err) {
+          console.error("[API] Approval error", err);
+          alert("❌ Failed to approve draft.");
+        }
+      });
+
+      document.getElementById("revise-btn").addEventListener("click", async () => {
+        const feedback = prompt("Please enter your feedback to improve the draft:");
+        if (feedback) {
+          try {
+            showLoading("Regenerating draft with feedback...");
+            await API.request("/generate_content/review", { draft_id: draftId, approved: false, feedback });
+            setTimeout(() => generateContent(), 800);
+          } catch (err) {
+            console.error("[API] Feedback error", err);
+            alert("❌ Failed to submit feedback.");
+          }
+        }
+      });
+
+    } catch (err) {
+      console.error("[API] Error in generate flow", err);
+      alert("❌ Failed to generate content.");
+      previewPanel.innerHTML = "<p>❌ Error occurred</p>";
+      codePanel.textContent = "";
     }
   }
 
   // -------------------------------
-  // Handle form submission (Generate Content)
+  // Form submission
   // -------------------------------
   contentForm.addEventListener("submit", (e) => {
     e.preventDefault();
-
-    const promptText = promptInput.value.trim();
-    const targetLanguage = targetLanguageSelect.value;
-
-    if (!promptText || !targetLanguage) {
-      alert("Please enter a prompt and select a target language");
-      return;
-    }
-
-    // -------------------------------
-    // Generate mock content
-    // -------------------------------
-    const generatedHTML = `
-      <h3>Generated Content Preview</h3>
-      <p><strong>Platform:</strong> ${platformInput.value}</p>
-      <p><strong>Company:</strong> ${companyNameInput.value}</p>
-      <p><strong>Audience:</strong> ${audienceGroupInput.value}</p>
-      <p><strong>Language:</strong> ${targetLanguageSelect.options[targetLanguageSelect.selectedIndex].text}</p>
-      <p><strong>Prompt:</strong> ${promptText}</p>
-      <div style="padding:10px; border:1px dashed #00ffe7; margin-top:10px;">
-        ⚡ This is a mock AI-generated ${platformInput.value.toLowerCase()} content for your platform.
-      </div>
-    `;
-
-    const generatedCode = `
-<!-- HTML Code -->
-<div>
-  <h3>Generated Content Preview</h3>
-  <p>Platform: ${platformInput.value}</p>
-  <p>Company: ${companyNameInput.value}</p>
-  <p>Audience: ${audienceGroupInput.value}</p>
-  <p>Language: ${targetLanguageSelect.options[targetLanguageSelect.selectedIndex].text}</p>
-  <p>Prompt: ${promptText}</p>
-  <div>⚡ This is a mock AI-generated ${platformInput.value.toLowerCase()} content for your platform.</div>
-</div>
-    `;
-
-    // Insert content into respective tab sections
-    const previewTab = document.getElementById("preview");
-    const codeTab = document.getElementById("code");
-
-    if (previewTab && codeTab) {
-      previewTab.innerHTML = generatedHTML;
-      codeTab.innerHTML = `<pre><code>${generatedCode}</code></pre>`;
-    }
-
-    // Switch to Preview tab automatically
-    tabButtons.forEach(b => b.classList.remove("active"));
-    tabContents.forEach(tc => tc.classList.remove("active"));
-    document.querySelector('.tab-btn[data-tab="preview"]').classList.add("active");
-    previewTab.classList.add("active");
-
-    previewPanel.scrollIntoView({ behavior: "smooth" });
-  });
-
-  // -------------------------------
-  // Tab switch logic
-  // -------------------------------
-  tabButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
-
-      tabButtons.forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-
-      tabContents.forEach(tc => tc.classList.remove("active"));
-      const activeTab = document.getElementById(target);
-      if (activeTab) activeTab.classList.add("active");
-    });
+    generateContent();
   });
 });
 
 
 // page5.html
-
+// app.js
+// page5.html
 // app.js
 document.addEventListener("DOMContentLoaded", () => {
-
   // -------------------------------
-  // Grab references to input elements
+  // Grab references to inputs
   // -------------------------------
   const promptInput = document.getElementById("prompt");
   const companyNameInput = document.getElementById("company-name");
@@ -597,7 +685,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const senderNameInput = document.getElementById("sender-name");
   const senderEmailInput = document.getElementById("sender-email");
 
-  const generateBtn = document.getElementById("generate-email");
+  const generateBtn = document.getElementById("generate-btn");
   const previewPanel = document.getElementById("preview-panel");
   const codePanel = document.getElementById("code-panel");
 
@@ -647,7 +735,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // -------------------------------
-  // Human feedback section
+  // Human feedback container
   // -------------------------------
   const humanFeedback = document.createElement("div");
   humanFeedback.id = "human-feedback";
@@ -656,93 +744,158 @@ document.addEventListener("DOMContentLoaded", () => {
   previewPanel.parentNode.appendChild(humanFeedback);
 
   // -------------------------------
+  // Spinner styles
+  // -------------------------------
+  const style = document.createElement("style");
+  style.innerHTML = `
+    @keyframes spin { 0% { transform: rotate(0deg);} 100% { transform: rotate(360deg);} }
+    @keyframes pulse { 
+      0% { box-shadow: 0 0 5px #0ff, 0 0 10px #0ff50; }
+      50% { box-shadow: 0 0 15px #0ff, 0 0 25px #0ff80; }
+      100% { box-shadow: 0 0 5px #0ff, 0 0 10px #0ff50; }
+    }
+    .spinner-neon {
+      width: 24px; height: 24px;
+      border: 3px solid #0ff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite, pulse 1.5s ease-in-out infinite;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // -------------------------------
+  // Show / Hide Loading Spinner
+  // -------------------------------
+  function showLoading(message = "Generating email...") {
+    previewPanel.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px; padding:20px;">
+        <div class="spinner-neon"></div>
+        <span style="color:#0ff; font-weight:600;">${message}</span>
+      </div>
+    `;
+    codePanel.textContent = "// Loading...";
+    tabPreview.click();
+  }
+
+  function hideLoading(message = "") {
+    if (message) {
+      previewPanel.innerHTML = `<p>${message}</p>`;
+      codePanel.textContent = message;
+    } else {
+      // leave content untouched if not passed
+    }
+  }
+
+  // -------------------------------
   // Generate Email Flow
   // -------------------------------
   async function generateEmailContent() {
     const emailData = {
       prompt: promptInput.value.trim(),
-      companyName: companyNameInput.value.trim(),
-      campaignGoal: campaignGoalInput.value.trim(),
-      productCampaign: productCampaignInput.value.trim(),
-      audienceGroup: audienceGroupSelect.value,
-      emailType: emailTypeInput.value.trim(),
-      senderName: senderNameInput.value.trim(),
-      senderEmail: senderEmailInput.value.trim(),
-      useSavedSender: document.getElementById("use-saved").checked
+      company_name: companyNameInput.value.trim(),
+      campaign_goal: campaignGoalInput.value.trim(),
+      product_campaign: productCampaignInput.value.trim(),
+      audience_group: audienceGroupSelect.value,
+      email_type: emailTypeInput.value.trim(),
+      sender_name: senderNameInput.value.trim(),
+      sender_email: senderEmailInput.value.trim(),
+      use_saved_sender: document.getElementById("use-saved")?.checked || false
     };
 
     // Validation
-    if (!emailData.prompt || !emailData.companyName || !emailData.campaignGoal || !emailData.productCampaign || !emailData.audienceGroup) {
+    if (!emailData.prompt || !emailData.company_name || !emailData.campaign_goal || !emailData.product_campaign || !emailData.audience_group) {
       alert("Please fill in all required fields.");
       return;
     }
-    if (!emailData.useSavedSender && (!emailData.senderName || !emailData.senderEmail)) {
+    if (!emailData.use_saved_sender && (!emailData.sender_name || !emailData.sender_email)) {
       alert("Please provide sender details.");
       return;
     }
 
-    // -------------------------------
-    // Step 1: Call sender_email_before_human_review API
-    // (Here mock implementation, replace with real fetch)
-    // -------------------------------
-    console.log("Calling sender_email_before_human_review API...", emailData);
+    try {
+      showLoading("Generating draft...");
 
-    const draftId = "mock-draft-id-123"; // pretend we got this from API
+      // -------------------------------
+      // Step 1: Call run-graph API
+      // -------------------------------
+      const runGraphRes = await API.generateEmailContent(emailData);
+      console.log("[API] run-graph response:", runGraphRes);
 
-    // Render Preview + Code
-    previewPanel.innerHTML = `
-      <h3>Email Draft Preview</h3>
-      <p><strong>Company:</strong> ${emailData.companyName}</p>
-      <p><strong>Goal:</strong> ${emailData.campaignGoal}</p>
-      <p><strong>Product:</strong> ${emailData.productCampaign}</p>
-      <p><strong>Audience:</strong> ${emailData.audienceGroup}</p>
-      <p><strong>Email Type:</strong> ${emailData.emailType || "N/A"}</p>
-      <p><strong>Sender:</strong> ${emailData.useSavedSender ? "Saved Info" : `${emailData.senderName} <${emailData.senderEmail}>`}</p>
-      <div style="padding:10px; border:1px dashed #00ffe7; margin-top:10px;">
-        ✨ AI-generated email draft created (Draft ID: ${draftId})
-      </div>
-    `;
-
-    codePanel.textContent = `
-<!DOCTYPE html>
-<html>
-<head><title>${emailData.companyName} Email</title></head>
-<body>
-  <h3>${emailData.companyName} - ${emailData.emailType || 'Email'}</h3>
-  <p>${emailData.prompt}</p>
-</body>
-</html>`.trim();
-
-    tabPreview.click();
-
-    // -------------------------------
-    // Step 2: Show human feedback
-    // -------------------------------
-    humanFeedback.style.display = "block";
-    humanFeedback.innerHTML = `
-      <p>Do you approve this draft?</p>
-      <button id="approve-btn">✅ Approve & Send</button>
-      <button id="revise-btn">✏️ Revise (Give Feedback)</button>
-    `;
-
-    // Approve flow
-    document.getElementById("approve-btn").addEventListener("click", async () => {
-      console.log("Calling sender_email_after_human_review API...");
-      console.log("Sending email via AWS SES... ✅");
-
-      alert("Email sent successfully via AWS SES!");
-      humanFeedback.style.display = "none";
-    });
-
-    // Revise flow
-    document.getElementById("revise-btn").addEventListener("click", () => {
-      const feedback = prompt("Please enter your feedback to improve the draft:");
-      if (feedback) {
-        console.log("Feedback received:", feedback);
-        alert("Regenerating draft with feedback...");
-        setTimeout(() => generateEmailContent(), 800);
+      // Check if generation succeeded
+      if (!runGraphRes.success) {
+        hideLoading("❌ Email generation failed.");
+        console.error("❌ Email generation failed:", runGraphRes.error);
+        alert("Email generation failed: " + runGraphRes.error);
+        return; // Stop here
       }
-    });
+
+      const draftId = runGraphRes.draft_id;
+
+      showLoading("Rendering draft for review...");
+
+      // -------------------------------
+      // Step 2: Render before human review
+      // -------------------------------
+      const beforeReviewRes = await API.request(
+        "/generate_email_content/render-email-before-human-review",
+        { draft_id: draftId },
+        true
+      );
+
+      previewPanel.innerHTML = beforeReviewRes || "<p>No preview available</p>";
+      codePanel.textContent = beforeReviewRes || "No code available";
+      tabPreview.click();
+
+      hideLoading(); // ✅ stop spinner once content appears
+
+      // -------------------------------
+      // Step 3: Show human feedback
+      // -------------------------------
+      humanFeedback.style.display = "block";
+      humanFeedback.innerHTML = `
+        <p>Do you approve this draft?</p>
+        <button id="approve-btn">✅ Approve & Send</button>
+        <button id="revise-btn">✏️ Revise (Give Feedback)</button>
+      `;
+
+      // Approve flow
+      document.getElementById("approve-btn").addEventListener("click", async () => {
+        try {
+          await API.request("/generate_email_content/review", { draft_id: draftId, approved: true });
+          const afterReview = await fetch(`${API_BASE_URL}/generate_email_content/render-email-after-human-review`);
+          const finalHtml = await afterReview.text();
+          previewPanel.innerHTML = finalHtml;
+          alert("✅ Email sent successfully via backend + AWS SES!");
+        } catch (err) {
+          console.error("[API] Approval error", err);
+          alert("❌ Failed to approve draft.");
+        } finally {
+          hideLoading();
+          humanFeedback.style.display = "none";
+        }
+      });
+
+      // Revise flow
+      document.getElementById("revise-btn").addEventListener("click", async () => {
+        const feedback = prompt("Please enter your feedback to improve the draft:");
+        if (feedback) {
+          try {
+            showLoading("Regenerating draft...");
+            await API.request("/generate_email_content/review", { draft_id: draftId, approved: false, feedback });
+            setTimeout(() => generateEmailContent(), 800);
+          } catch (err) {
+            console.error("[API] Feedback error", err);
+            alert("❌ Failed to submit feedback.");
+            hideLoading("❌ Feedback submission failed.");
+          }
+        }
+      });
+    } catch (err) {
+      hideLoading("❌ Failed to generate content.");
+      console.error("[API] Error in generate flow", err);
+      alert("❌ Failed to generate email content");
+    }
   }
 
   // -------------------------------
@@ -751,6 +904,4 @@ document.addEventListener("DOMContentLoaded", () => {
   generateBtn.addEventListener("click", () => {
     generateEmailContent();
   });
-
 });
-
