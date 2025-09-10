@@ -214,7 +214,7 @@
       word-break: break-word;
     }
 
-    /* Human review prompt */
+    /* Human review prompt
     .human-review {
       margin-top: 20px;
       padding: 16px 20px;
@@ -246,7 +246,50 @@
     .human-review-buttons button:hover {
       background-color: var(--accent-teal);
       color: #121212;
+    } */
+
+    /* Human review prompt */
+    .human-review {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: rgba(0, 255, 231, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      color: var(--accent-teal);
+      font-family: var(--font-ui);
     }
+
+    /* Ensure hidden attribute works */
+    .human-review[hidden] {
+      display: none !important;
+    }
+
+    .human-review span {
+      font-size: 16px;
+    }
+
+    .human-review-buttons button {
+      margin-left: 12px;
+      background: transparent;
+      border: 2px solid var(--accent-teal);
+      color: var(--accent-teal);
+      padding: 6px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: background-color 0.25s, color 0.25s;
+      font-family: var(--font-ui);
+    }
+
+    .human-review-buttons button:hover {
+      background-color: var(--accent-teal);
+      color: #121212;
+    }
+
 
     /* Scrollbar for content */
     .content-area::-webkit-scrollbar {
@@ -302,27 +345,27 @@
       <form id="input-form">
         <div class="input-group">
           <label for="prompt">Prompt</label>
-          <input id="prompt" name="prompt" type="text" placeholder="Enter prompt text" autocomplete="off" />
+          <input id="prompt" name="prompt" type="text"  placeholder="Enter prompt text" value="Test email for ZARA new collection launch" autocomplete="off" />
         </div>
         <div class="input-group">
           <label for="company-name">Company Name</label>
-          <input id="company-name" name="company-name" type="text" placeholder="Enter company name" autocomplete="off" />
+          <input id="company-name" name="company-name" type="text" placeholder="Enter company name" value = "ZARA" autocomplete="off" />
         </div>
         <div class="input-group">
           <label for="campaign-goal">Campaign Goal</label>
-          <input id="campaign-goal" name="campaign-goal" type="text" placeholder="Enter campaign goal" autocomplete="off" />
+          <input id="campaign-goal" name="campaign-goal" type="text" placeholder="Enter campaign goal" value="Lead generation"autocomplete="off" />
         </div>
         <div class="input-group">
           <label for="product-campaign">Product / Campaign</label>
-          <input id="product-campaign" name="product-campaign" type="text" placeholder="Enter product or campaign" autocomplete="off" />
+          <input id="product-campaign" name="product-campaign" type="text" placeholder="Enter product or campaign" value="Winter collection" autocomplete="off" />
         </div>
         <div class="input-group">
           <label for="audience-group">Audience Group</label>
           <select id="audience-group" name="audience-group" required>
             <option value="" disabled selected>Select Audience Group</option>
-            <option value="1-5">1 to 5</option>
+            <!-- <option value="1-5">1 to 5</option>
             <option value="5-12">5 to 12</option>
-            <option value="12-18">12 to 18</option>
+            <option value="12-18">12 to 18</option> -->
             <option value="18-25">18 to 25</option>
             <option value="25-35">25 to 35</option>
             <option value="35-50">35 to 50</option>
@@ -331,7 +374,7 @@
         </div>
         <div class="input-group">
           <label for="email-type">E-mail Type</label>
-          <input id="email-type" name="email-type" type="text" placeholder="Enter email type" autocomplete="off" />
+          <input id="email-type" name="email-type" type="text" placeholder="Enter email type" value="Promotional" autocomplete="off" />
         </div>
         <fieldset class="input-group" style="border:none; padding:0;">
           <legend style="color: var(--muted-text); font-weight:600; margin-bottom:6px;">Sender Information</legend>
@@ -340,8 +383,8 @@
             <label><input type="radio" name="sender-info-option" value="new"> Enter new info</label>
           </div>
           <div id="sender-info-fields" style="margin-top:8px;">
-            <input id="sender-name" name="sender-name" type="text" placeholder="Sender Name" autocomplete="off" style="margin-bottom:8px; width:100%;" disabled />
-            <input id="sender-email" name="sender-email" type="email" placeholder="Sender Email" autocomplete="off" style="width:100%;" disabled />
+            <input id="sender-name" name="sender-name" type="text" placeholder="Sender Name" value="Manav" autocomplete="off" style="margin-bottom:8px; width:100%;" disabled />
+            <input id="sender-email" name="sender-email" type="email" placeholder="Sender Email" value="manavpathania95@gmail.com" autocomplete="off" style="width:100%;" disabled />
           </div>
         </fieldset>
 
@@ -364,22 +407,21 @@
 
       <pre id="code-panel" class="content-area code-view" role="tabpanel" tabindex="0" aria-labelledby="tab-code" hidden></pre>
 
-      <!-- Human Review prompt (hidden until generation) -->
-      <div id="human-review" class="human-review" role="region" aria-live="polite" hidden>
-        <span>Human Review: Regenerate Content?</span>
-        <div class="human-review-buttons">
-          <button id="human-yes">Yes</button>
-          <button id="human-no">No</button>
+        <!-- Human Review container -->
+        <div id="human-review" class="human-review" role="region" aria-live="polite" hidden>
+          <span>Human Review: Regenerate Content?</span>
+          <div class="human-review-buttons">
+            <button id="approve-btn">✅ Approve & Send</button>
+            <button id="revise-btn">✏️ Revise (Give Feedback)</button>
+          </div>
         </div>
-      </div>
+        
 
     </section>
   </main>
-
-
   
-  <script src="javascript/api.js"></script>
-  <script src="javascript/app.js"></script>
+  <script src="/javascript/api.js"></script>
+  <script src="email.js"></script>
 
 </body>  
 </html>

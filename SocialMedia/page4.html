@@ -236,9 +236,15 @@
       font-family: var(--font-ui);
       user-select: none;
     }
+        /* Ensure hidden attribute works */
+    #human-review[hidden] {
+      display: none !important;
+    }
+
     #human-review span {
       font-size: 16px;
     }
+
     #human-review .human-review-buttons button {
       margin-left: 12px;
       background: transparent;
@@ -368,7 +374,7 @@
   </main>
 
   <script src="javascript/api.js"></script>
-  <script src="javascript/app.js"></script>
+  <script src="javascript/social.js"></script>
 
  
 </body>
