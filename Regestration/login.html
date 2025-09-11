@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Welcome Back</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       Login.html — Neon Dark Futuristic Theme
+       ========================================================================== */
+
+    /* ---------- Reset ---------- */
+    :root {
+      /* Backgrounds */
+      --bg-0: #0a0f1c;
+      --bg-1: linear-gradient(180deg, #0a0f1c 0%, #111a2e 100%);
+      --card-bg: rgba(20, 25, 40, 0.85);
+      --card-border: rgba(0, 208, 255, 0.25);
+
+      /* Text */
+      --text-primary: #e6f4ff;
+      --text-secondary: #9fb5cc;
+      --text-muted: #5a6a7a;
+
+      /* Futuristic neon accents */
+      --accent-1: #00ffe7;
+      --accent-2: #007bff;
+      --accent-outline: #00c8ff;
+
+      /* Shadows */
+      --shadow-1: 0 12px 30px rgba(0,255,255,0.08);
+      --shadow-2: 0 6px 18px rgba(0,255,255,0.05);
+      --card-outline-shadow: 0 24px 40px rgba(0,255,255,0.1), inset 0 1px 0 rgba(0,208,255,0.25);
+
+      /* Radius */
+      --radius-card: 28px;
+      --radius-btn: 28px;
+      --radius-input: 20px;
+
+      /* Sizes */
+      --h1-size: 36px;
+      --subtitle-size: 16px;
+      --btn-size: 16px;
+      --input-size: 16px;
+
+      /* Misc */
+      --container-max: 500px;
+      --focus: 3px solid rgba(0,208,255,0.35);
+    }
+
+    /* ------------------------- Base / Body ------------------------- */
+    * { box-sizing: border-box; }
+    html,body{ height:100%; margin:0; }
+    body {
+      font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+      background: var(--bg-1);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      line-height: 1.4;
+    }
+
+    /* Decorative Background Layers */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(closest-side at 12% 18%, rgba(0,255,255,0.12), transparent 16%),
+        radial-gradient(closest-side at 82% 80%, rgba(123,92,255,0.14), transparent 14%),
+        linear-gradient(180deg, rgba(14,19,30,0.8), rgba(18,22,32,0.9));
+      filter: blur(20px);
+    }
+
+    /* Animated neon background */
+    @keyframes neon-move {
+      0% { background-position: 0 0, 20% 15%, 80% 80%; }
+      50% { background-position: 0 0, 50% 45%, 50% 55%; }
+      100% { background-position: 0 0, 20% 15%, 80% 80%; }
+    }
+
+    @keyframes neon-flicker {
+      0%, 100% { opacity: 1; }
+      40% { opacity: 0.8; }
+      60% { opacity: 0.6; }
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 160px),
+        radial-gradient(circle at 20% 15%, rgba(0,208,255,0.25), transparent 12%),
+        radial-gradient(circle at 80% 80%, rgba(123,92,255,0.25), transparent 10%);
+      background-size: auto, 180% 180%, 180% 180%;
+      animation: neon-move 3s ease-in-out infinite alternate;
+    }
+
+    /* ------------------------- Main container / Card ------------------------- */
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+    .card {
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      padding: 40px 30px;
+      box-shadow: var(--card-outline-shadow);
+      border: 1px solid var(--card-border);
+      position: relative;
+      backdrop-filter: blur(18px) saturate(130%);
+      z-index: 2;
+    }
+
+    /* Back button */
+    .back-btn {
+      position: absolute;
+      left: 20px;
+      top: 20px;
+      background: transparent;
+      border: none;
+      color: var(--accent-1);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .back-btn:hover {
+      background: rgba(0,255,255,0.08);
+    }
+
+    /* Title */
+    h1 {
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: var(--h1-size);
+      text-align: center;
+      margin: 20px 0 10px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Subtitle */
+    .lead {
+      margin: 0 0 30px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: var(--subtitle-size);
+      line-height: 1.6;
+    }
+
+    /* ------------------------- Form Styles ------------------------- */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: var(--radius-input);
+      font-size: var(--input-size);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      transition: all 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px rgba(0, 208, 255, 0.2);
+    }
+
+    .form-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Password toggle */
+    .password-toggle {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    /* ------------------------- CTA Buttons ------------------------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: var(--radius-btn);
+      font-size: var(--btn-size);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      min-height: 48px;
+      transition: transform .18s ease, box-shadow .18s ease, opacity .12s;
+      width: 100%;
+      border: none;
+    }
+
+    /* Primary button */
+    .btn-primary {
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(0,255,255,0.25);
+    }
+    .btn-primary:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 24px rgba(0,255,255,0.5), 0 0 48px rgba(123,92,255,0.5);
+    }
+
+    /* Helper links */
+    .helper-links {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .helper-link {
+      color: var(--accent-1);
+      text-decoration: none;
+      font-size: 14px;
+      transition: opacity 0.2s;
+    }
+
+    .helper-link:hover {
+      opacity: 0.8;
+      text-decoration: underline;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      margin: 25px 0;
+      position: relative;
+    }
+
+    .divider-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--card-bg);
+      padding: 0 15px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* Error message */
+    .error-message {
+      color: #ff6b6b;
+      font-size: 14px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    /* Responsive adjustments */
+    @media (min-width: 768px){
+      :root {
+        --h1-size: 42px;
+        --container-max: 500px;
+      }
+      .card { padding: 50px 40px; border-radius: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="card">
+      <button class="back-btn" onclick="window.location.href='Home.html'">
+        ← Back
+      </button>
+
+      <h1>Welcome Back</h1>
+      <p class="lead">Sign in to register you company</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="Company Name">Company Name</label>
+          <input type="text" id="company_name" class="form-input" placeholder="Regestered company-name" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" class="form-input" placeholder="Enter your password" required>
+            <button type="button" class="password-toggle" id="password-toggle">👁️</button>
+          </div>
+        </div>
+
+        <div class="error-message" id="error-message">
+          Invalid company-name or password. Please try again.
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <span>Sign In</span>
+        </button>
+      </form>
+
+      <!-- <div class="helper-links">
+        <a href="#" class="helper-link">Forgot password?</a>
+      </div> -->
+
+      <div class="divider">
+        <span class="divider-text">OR</span>
+      </div>
+
+      <div style="text-align: center;">
+        <p style="color: var(--text-secondary); margin-bottom: 15px;">New Company??</p>
+        <a href="page2.html" class="btn" style="background: transparent; border: 2px solid var(--accent-outline); color: var(--accent-outline);">
+          Register Now 😊
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Password visibility toggle
+    document.getElementById('password-toggle').addEventListener('click', function() {
+      const passwordInput = document.getElementById('password');
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      this.textContent = type === 'password' ? '👁️' : '🔒';
+    });
+
+    // Form submission
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const company_name = document.getElementById('company_name').value;
+      const password = document.getElementById('password').value;
+      const errorElement = document.getElementById('error-message');
+      
+      // Check if company data exists in localStorage
+      const companyData = localStorage.getItem('companyData');
+      
+      if (!companyData) {
+        errorElement.textContent = 'No company registration found. Please register first.';
+        errorElement.style.display = 'block';
+        return;
+      }
+      
+      // Simple validation (in a real app, this would call an API)
+      // For demo purposes, we'll accept any non-empty password
+      if (company_name && password) {
+        errorElement.style.display = 'none';
+        
+        // Show success message
+        alert('Login successful! Redirecting to dashboard...');
+        
+        // Redirect to dashboard (page3.html in this case)
+        setTimeout(() => {
+          window.location.href = 'page3.html';
+        }, 1000);
+      } else {
+        errorElement.style.display = 'block';
+      }
+    });
+
+    // Check if user is already logged in (optional)
+    window.addEventListener('load', function() {
+      // You could check for an auth token here and redirect if already logged in
+    });
+  </script>
+</body>
+</html>

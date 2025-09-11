@@ -301,19 +301,25 @@
       <form id="content-form">
         <div class="input-group">
           <label for="platform">Platform</label>
-          <input type="text" id="platform" placeholder="Platform (e.g., Instagram)" readonly />
+          <input type="text" id="platform" placeholder="Platform (e.g., Instagram)" />
         </div>
         <div class="input-group">
           <label for="company-name">Company Name</label>
-          <input type="text" id="company-name" placeholder="Company Name" readonly />
+          <input type="text" id="company-name" placeholder="Company Name"  />
         </div>
+     
         <div class="input-group">
-          <label for="audience-group">Audience Group</label>
-          <input type="text" id="audience-group" placeholder="Audience Group" readonly />
+          <select id="audience-group" required>
+            <option value="" disabled selected>Audience Group</option>
+            <option value="18-25">18 to 25</option>
+            <option value="25-35">25 to 35</option>
+            <option value="35-50">35 to 50</option>
+            <option value="50+">50+</option>
+          </select>
         </div>
         <div class="input-group">
           <label for="prompt">Prompt</label>
-          <input type="text" id="prompt" placeholder="Enter AI Prompt / Keywords" required autocomplete="off" />
+          <input type="text" id="prompt" placeholder="Enter AI Prompt / Keywords" required autocomplete="off" value = "Makekting post"/>
         </div>
         <div class="input-group">
           <label for="target-language">Target Language</label>
@@ -364,7 +370,7 @@
 
       <!-- Human Review prompt -->
       <div id="human-review" role="region" aria-live="polite" hidden>
-        <span>Human Review: Regenerate Content?</span>
+        <span>Is this what you wanted?</span>
         <div class="human-review-buttons">
           <button id="human-yes" type="button">Yes</button>
           <button id="human-no" type="button">No</button>
@@ -373,8 +379,8 @@
     </section>
   </main>
 
-  <script src="javascript/api.js"></script>
-  <script src="javascript/social.js"></script>
+  <script src="/javascript/api.js"></script>
+  <script src="social.js"></script>
 
  
 </body>
