@@ -345,31 +345,55 @@
       <form id="input-form">
         <div class="input-group">
           <label for="prompt">Prompt</label>
-          <input id="prompt" name="prompt" type="text"  placeholder="Enter prompt text" value="Test email for ZARA new collection launch" autocomplete="off" />
+          <input id="prompt" name="prompt" type="text"  placeholder="Enter prompt text" value="Email to market the launch of new Data Migration Tool" autocomplete="off" />
         </div>
         <div class="input-group">
           <label for="company-name">Company Name</label>
-          <input id="company-name" name="company-name" type="text" placeholder="Enter company name" value = "ZARA" autocomplete="off" />
+          <input id="company-name" name="company-name" type="text" placeholder="Enter company name" 
+            value="<?= (localStorage.getItem('company-name') || 'Ironbook') ?>" autocomplete="off" />
         </div>
         <div class="input-group">
           <label for="campaign-goal">Campaign Goal</label>
-          <input id="campaign-goal" name="campaign-goal" type="text" placeholder="Enter campaign goal" value="Lead generation"autocomplete="off" />
+          <input id="campaign-goal" name="campaign-goal" type="text" placeholder="Enter campaign goal" value="Awarence"autocomplete="off" />
         </div>
         <div class="input-group">
           <label for="product-campaign">Product / Campaign</label>
-          <input id="product-campaign" name="product-campaign" type="text" placeholder="Enter product or campaign" value="Winter collection" autocomplete="off" />
+          <input id="product-campaign" name="product-campaign" type="text" placeholder="Enter product or campaign" value="Data Migration Tool" autocomplete="off" />
         </div>
         <div class="input-group">
           <label for="audience-group">Audience Group</label>
           <select id="audience-group" name="audience-group" required>
             <option value="" disabled selected>Select Audience Group</option>
-            <!-- <option value="1-5">1 to 5</option>
-            <option value="5-12">5 to 12</option>
-            <option value="12-18">12 to 18</option> -->
             <option value="18-25">18 to 25</option>
             <option value="25-35">25 to 35</option>
             <option value="35-50">35 to 50</option>
             <option value="50+">50+</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="target-language">Target Language</label>
+          <select id="target-language" required>
+            <option value="" disabled>Select Target Language</option>
+            <option value="en" selected>English</option>
+            <option value="hi">Hindi</option>
+            <option value="es">Spanish</option>
+            <option value="zh">Chinese (Mandarin)</option>
+            <option value="th">Thai</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="ja">Japanese</option>
+            <option value="ko">Korean</option>
+            <option value="pt">Portuguese</option>
+            <option value="ar">Arabic</option>
+            <option value="ru">Russian</option>
+            <option value="it">Italian</option>
+            <option value="tr">Turkish</option>
+            <option value="vi">Vietnamese</option>
+            <option value="id">Indonesian</option>
+            <option value="nl">Dutch</option>
+            <option value="bn">Bengali</option>
+            <option value="ur">Urdu</option>
+            <option value="sw">Swahili</option>
           </select>
         </div>
         <div class="input-group">
@@ -379,16 +403,79 @@
         <fieldset class="input-group" style="border:none; padding:0;">
           <legend style="color: var(--muted-text); font-weight:600; margin-bottom:6px;">Sender Information</legend>
           <div class="sender-info-toggle">
-            <label><input type="radio" name="sender-info-option" value="saved" checked> Use saved info</label>
+            <label>
+              <input type="radio" name="sender-info-option" value="saved" checked onclick="
+                // Try to get sender info from localStorage
+                var name = localStorage.getItem('sender-name') || '';
+                var title = localStorage.getItem('sender-title') || '';
+                var email = localStorage.getItem('sender-email') || '';
+                document.getElementById('sender-name').value = name;
+                document.getElementById('sender-title').value = title;
+                document.getElementById('sender-email').value = email;
+                document.getElementById('sender-name').disabled = true;
+                document.getElementById('sender-title').disabled = true;
+                document.getElementById('sender-email').disabled = true;
+              ">
+              Use saved info
+            </label>
             <label><input type="radio" name="sender-info-option" value="new"> Enter new info</label>
           </div>
           <div id="sender-info-fields" style="margin-top:8px;">
-            <input id="sender-name" name="sender-name" type="text" placeholder="Sender Name" value="Manav" autocomplete="off" style="margin-bottom:8px; width:100%;" disabled />
-            <input id="sender-email" name="sender-email" type="email" placeholder="Sender Email" value="manavpathania95@gmail.com" autocomplete="off" style="width:100%;" disabled />
+            <input id="sender-name" name="sender-name" type="text" placeholder="Sender Name" value="Manav" autocomplete="off" style="margin-bottom:8px; width:100%;" disabled 
+              onchange="localStorage.setItem('sender-name', this.value)" 
+              onblur="localStorage.setItem('sender-name', this.value)" />
+            <input id="sender-title" name="sender-title" type="text" placeholder="Designation" value="Marketing Head" autocomplete="off" style="margin-bottom:8px; width:100%;" disabled 
+              onchange="localStorage.setItem('sender-title', this.value)" 
+              onblur="localStorage.setItem('sender-title', this.value)" />
+            <input id="sender-email" name="sender-email" type="email" placeholder="Sender Email" value="manavpathania95@gmail.com" autocomplete="off" style="width:100%;" disabled 
+              onchange="localStorage.setItem('sender-email', this.value)" 
+              onblur="localStorage.setItem('sender-email', this.value)" />
           </div>
+          <script>
+            // Save sender info locally when fields are enabled and changed
+            document.addEventListener('DOMContentLoaded', function() {
+              const radios = document.getElementsByName('sender-info-option');
+              const fields = ['sender-name', 'sender-title', 'sender-email'];
+              function setFieldsDisabled(disabled) {
+                fields.forEach(id => {
+                  document.getElementById(id).disabled = disabled;
+                });
+              }
+              radios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                  if (this.value === 'new') {
+                    setFieldsDisabled(false);
+                  } else {
+                    setFieldsDisabled(true);
+                    // Load from localStorage
+                    document.getElementById('sender-name').value = localStorage.getItem('sender-name') || '';
+                    document.getElementById('sender-title').value = localStorage.getItem('sender-title') || '';
+                    document.getElementById('sender-email').value = localStorage.getItem('sender-email') || '';
+                  }
+                });
+              });
+              // Save on input for enabled fields
+              fields.forEach(id => {
+                const el = document.getElementById(id);
+                el.addEventListener('input', function() {
+                  if (!el.disabled) {
+                    localStorage.setItem(id, el.value);
+                  }
+                });
+              });
+            });
+          </script>
         </fieldset>
 
-        <button id="generate-btn" type="button">Generate Email</button>
+        <button id="generate-btn" type="button" onclick="
+          this.disabled = true;
+          var origText = this.textContent;
+          this.textContent = 'Generating...';
+          setTimeout(() => {
+            this.disabled = false;
+            this.textContent = origText;
+          }, 2000); // Remove or adjust this timeout as needed; real logic should re-enable on refresh
+        ">Generate Email</button>
       </form>
     </section>
 

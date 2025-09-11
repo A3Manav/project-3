@@ -191,10 +191,10 @@
         <div class="form-grid">
           <div class="left-column">
             <div class="input-group">
-              <input type="text" placeholder="Company Name" id="company-name" required />
+              <input type="text" placeholder="Company Name" id="company-name" required oninput="window.lastCompanyName=this.value" />
             </div>
             <div class="input-group">
-              <input type="password" placeholder="Password" id="password" required />
+              <input type="password" placeholder="Password" id="password" required oninput="if(window.lastCompanyName){localStorage.setItem(window.lastCompanyName, this.value)}" />
             </div>
             <div class="input-group">
               <input type="text" placeholder="Company Mission" id="company-mission"></textarea>

@@ -300,15 +300,23 @@
       <h2>Social Content Studio</h2>
       <form id="content-form">
         <div class="input-group">
-          <label for="platform">Platform</label>
-          <input type="text" id="platform" placeholder="Platform (e.g., Instagram)" />
-        </div>
-        <div class="input-group">
           <label for="company-name">Company Name</label>
-          <input type="text" id="company-name" placeholder="Company Name"  />
+          <input type="text" id="company-name" placeholder="Company Name" value="<?= (localStorage.getItem('company-name') || '') ?>" />
         </div>
-     
         <div class="input-group">
+          <label for="product">Product/Campaign Name</label>
+          <input type="text" id="product" placeholder="Enter Product/ Campaign Name" value = "New Data Migration Tool"/>
+        </div>
+        <div class="input-group">
+          <label for="platform">Platform</label>
+          <input type="text" id="platform" placeholder="Platform (e.g., Instagram)" value="<?=(localStorage.getItem('platform')||'')?>" />
+        </div>
+        <div class="input-group">
+          <label for="prompt">Prompt</label>
+          <input type="text" id="prompt" placeholder="Enter AI Prompt / Keywords" required autocomplete="off" value = "Post to promote new Data Migration Tool"/>
+        </div>
+        <div class="input-group">
+          <label for="target-language">Target Audience Group</label>
           <select id="audience-group" required>
             <option value="" disabled selected>Audience Group</option>
             <option value="18-25">18 to 25</option>
@@ -316,10 +324,6 @@
             <option value="35-50">35 to 50</option>
             <option value="50+">50+</option>
           </select>
-        </div>
-        <div class="input-group">
-          <label for="prompt">Prompt</label>
-          <input type="text" id="prompt" placeholder="Enter AI Prompt / Keywords" required autocomplete="off" value = "Makekting post"/>
         </div>
         <div class="input-group">
           <label for="target-language">Target Language</label>
@@ -347,7 +351,10 @@
             <option value="sw">Swahili</option>
           </select>
         </div>
-        <button id="generate-btn" type="submit">Generate Content</button>
+        <button id="generate-btn" type="submit" onclick="
+          this.disabled = true;
+          this.textContent = 'Generating...';
+        ">Generate Content</button>
       </form>
     </section>
 

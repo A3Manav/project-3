@@ -223,7 +223,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const senderInfoToggle = document.querySelectorAll("input[name='sender-info-option']");
   const senderInfoFields = document.getElementById("sender-info-fields");
   const senderNameInput = document.getElementById("sender-name");
+  const sendertitleInput = document.getElementById("sender-title")
   const senderEmailInput = document.getElementById("sender-email");
+  const targetLanguageSelect = document.getElementById("target-language")
 
   const generateBtn = document.getElementById("generate-btn");
   const previewPanel = document.getElementById("preview-panel");
@@ -246,12 +248,15 @@ document.addEventListener("DOMContentLoaded", () => {
         senderInfoFields.style.display = "block";
         senderNameInput.disabled = false;
         senderEmailInput.disabled = false;
+        sendertitleInput.disabled = false;
       } else {
         senderInfoFields.style.display = "none";
         senderNameInput.value = "";
         senderEmailInput.value = "";
+        sendertitleInput.value = "";
         senderNameInput.disabled = true;
         senderEmailInput.disabled = true;
+        sendertitleInput.disabled = true;
       }
     });
   });
@@ -259,6 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!document.querySelector('input[name="sender-info-option"][value="new"]').checked) {
     senderNameInput.disabled = true;
     senderEmailInput.disabled = true;
+    sendertitleInput.disabled = true
     senderInfoFields.style.display = "none";
   }
 
@@ -326,25 +332,34 @@ document.addEventListener("DOMContentLoaded", () => {
   // Generate Email Flow
   async function generateEmailContent() {
     const emailData = {
-      prompt: promptInput.value.trim(),
-      company_name: companyNameInput.value.trim(),
+      segment_id: 0, // or from UI if dynamic
+      user_prompt: promptInput.value.trim(),
+      target_language: targetLanguageSelect.value,
       campaign_goal: campaignGoalInput.value.trim(),
-      product_campaign: productCampaignInput.value.trim(),
-      audience_group: audienceGroupSelect.value,
       email_type: emailTypeInput.value.trim(),
-      sender_name: senderNameInput.value.trim(),
-      sender_email: senderEmailInput.value.trim(),
-      use_saved_sender: document.getElementById("use-saved")?.checked || false
+      email_goal: campaignGoalInput.value.trim(),
+      use_saved_sender: document.getElementById("use-saved")?.checked || false, // 👈 ad
+      sender_info: {
+        name: senderNameInput.value.trim(),
+        email: senderEmailInput.value.trim(),
+        title: sendertitleInput.value.trim(),
+      },
+      user_content: {
+        company_name: companyNameInput.value.trim(),
+        campaign_goal: campaignGoalInput.value.trim(),
+      }
     };
 
-    if (!emailData.prompt || !emailData.company_name || !emailData.campaign_goal || !emailData.product_campaign || !emailData.audience_group) {
+
+    if (!emailData.user_prompt || !emailData.user_content.company_name || !emailData.campaign_goal) {
       showToastExt("warn", "Missing fields", "Please fill in all required fields.");
       return;
     }
-    if (!emailData.use_saved_sender && (!emailData.sender_name || !emailData.sender_email)) {
-      showToastExt("warn", "Sender details needed", "Please provide sender name and email.");
-      return;
-    }
+    // if (!emailData.sender_info.use_saved_sender && (!emailData.sender_name || !emailData.sender_email)) {
+    //   showToastExt("warn", "Sender details needed", "Please provide sender name and email.");
+    //   return;
+    // }
+    
 
     const humanReviewBox = document.getElementById("human-review");
     function showHumanFeedback() { showReviewBarExt(humanReviewBox); }
@@ -356,7 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const res = await fetch(`${API_BASE_URL}/generate_email_content/render-email-before-human-review`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ emailData })
+          body: JSON.stringify(emailData)
         });
 
         let currentDraftId = res.headers.get("X-Draft-Id");

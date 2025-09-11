@@ -460,36 +460,36 @@ h1 {
     <h1 id="choose-title">Choose Your Platform</h1>
 
     <!-- Option List -->
-    <section class="list" role="list">
-      <div class="item selected" tabindex="0">
+    <section class="list" role="list" id="platform-list">
+      <div class="item selected" tabindex="0" data-platform="Instagram">
         <span class="icon">
           <img src="/icons/instagram.png" alt="Instagram" width="20" height="20">
         </span>
         <span class="label">Instagram</span>
       </div>
 
-      <div class="item" tabindex="0">
+      <div class="item" tabindex="0" data-platform="Twitter">
         <span class="icon">
           <img src="/icons/twitter.png" alt="Twitter" width="20" height="20">
         </span>
         <span class="label">Twitter</span>
       </div>
 
-      <div class="item" tabindex="0">
+      <div class="item" tabindex="0" data-platform="Email">
         <span class="icon">
           <img src="/icons/gmail.png" alt="Email" width="20" height="20">
         </span>
         <span class="label">Email</span>
       </div>
 
-     <div class="item" tabindex="0">
+     <div class="item" tabindex="0" data-platform="WhatsApp">
       <span class="icon">
         <img src="/icons/whatsapp.png" alt="WhatsApp" width="20" height="20">
       </span>
       <span class="label">WhatsApp</span>
     </div>
 
-    <div class="item" tabindex="0">
+    <div class="item" tabindex="0" data-platform="WeChat">
       <span class="icon">
         <img src="/icons/Wechat.png" alt="Wechat" width="20" height="20">
       </span>
@@ -500,11 +500,60 @@ h1 {
 
     <!-- CTA -->
     <div class="actions">
-      <a class="cta" href="#">Proceed to Content Creation</a>
+      <a class="cta" href="#" id="proceed-btn">Proceed to Content Creation</a>
     </div>
 
   </article>
 </main>
+<script>
+  // Save platform selected locally
+  document.addEventListener('DOMContentLoaded', function() {
+    const list = document.getElementById('platform-list');
+    const items = list.querySelectorAll('.item');
+    let selectedPlatform = null;
+
+    // Initialize selection from localStorage if exists
+    const savedPlatform = localStorage.getItem('platform');
+    if (savedPlatform) {
+      items.forEach(item => {
+        if (item.dataset.platform === savedPlatform) {
+          item.classList.add('selected');
+          selectedPlatform = savedPlatform;
+        } else {
+          item.classList.remove('selected');
+        }
+      });
+    } else {
+      // Default: first item is selected
+      selectedPlatform = items[0].dataset.platform;
+      localStorage.setItem('platform', selectedPlatform);
+    }
+
+    items.forEach(item => {
+      item.addEventListener('click', function() {
+        items.forEach(i => i.classList.remove('selected'));
+        this.classList.add('selected');
+        selectedPlatform = this.dataset.platform;
+        localStorage.setItem('platform', selectedPlatform);
+      });
+      item.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.click();
+        }
+      });
+    });
+
+    // Save again on proceed (optional, for safety)
+    document.getElementById('proceed-btn').addEventListener('click', function(e) {
+      if (selectedPlatform) {
+        localStorage.setItem('platform', selectedPlatform);
+      }
+      // Optionally, redirect to next page here
+      // e.g. window.location.href = "page4.html";
+    });
+  });
+</script>
 
 <script src="app.js"></script>
 </body>

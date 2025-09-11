@@ -172,6 +172,7 @@ function showReviewBarExt(containerEl) {
 // ==============================
 document.addEventListener("DOMContentLoaded", () => {
   const promptInput = document.getElementById("prompt");
+  const productNameInput = document.getElementById("product")
   const platformInput = document.getElementById("platform");
   const companyNameInput = document.getElementById("company-name");
   const audienceGroupInput = document.getElementById("audience-group");
@@ -257,11 +258,45 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // Robust render helper: if server returns a full HTML document, render via iframe
+  function renderToPreview(targetEl, html) {
+    if (!targetEl) return;
+    const content = String(html || "");
+    const isFullDocument = /<\s*html[\s>]|<\s*body[\s>]|<\s*head[\s>]/i.test(content);
+    if (isFullDocument) {
+      const iframe = document.createElement("iframe");
+      iframe.style.width = "100%";
+      iframe.style.height = "100%";
+      iframe.style.border = "0";
+      // iframe.setAttribute("sandbox", "allow-same-origin allow-popups allow-forms allow-modals allow-pointer-lock allow-presentation");
+      iframe.setAttribute(
+        "sandbox",
+        "allow-same-origin allow-scripts allow-popups allow-forms allow-modals allow-pointer-lock allow-presentation"
+      );      
+      targetEl.innerHTML = "";
+      targetEl.appendChild(iframe);
+      const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+      if (doc) {
+        doc.open();
+        doc.write(content);
+        doc.close();
+      } else {
+        iframe.srcdoc = content;
+      }
+    } else {
+      targetEl.innerHTML = content || "<p>No preview available</p>";
+    }
+  }
+
   // Generate Social Content Flow
   async function generateSocialContent() {
 
     const plat = (platformInput.value || "").trim().toLowerCase();
     const safePlat = plat.replace(/[^a-z0-9_-]/g, "");
+    if (!safePlat) {
+      showToastExt("warn", "Invalid platform", "Please select a valid platform.");
+      return;
+    }
     // Corrected: use correct input fields and validation for the form
     const body = {
       platform: [safePlat], // List[str]
@@ -269,16 +304,19 @@ document.addEventListener("DOMContentLoaded", () => {
       language: { [safePlat]: targetLanguageSelect.value }, // Dict[str,str]
       user_content: {
         company_name: companyNameInput.value.trim(),
-        audience_group: audienceGroupInput.value, // use audience group from select
+        product_name: productNameInput.value.trim(),
+        audience_age: String(audienceGroupInput.value),// use audience group from select
       }
     };
+   
 
     // Validation: check required fields
     if (
       !body.prompt ||
       !body.user_content.company_name ||
       !body.platform[0] ||
-      !body.user_content.audience_group
+      !body.user_content.audience_age ||
+      !body.user_content.product_name
     ) {
       showToastExt("warn", "Missing fields", "Please fill in all required fields to generate content.");
       return;
@@ -289,11 +327,14 @@ document.addEventListener("DOMContentLoaded", () => {
       showLoading("Generating Social Content .........");
 
       try {
+        console.log("[Payload being sent]", JSON.stringify(body, null, 2));
         const res = await fetch(`${API_BASE_URL}/generate_content/render-${safePlat}-before-human-review`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body)
         });
+
+
         // This code attempts to extract the draft ID from the response headers after submitting the content generation request.
         // It first tries to get the "X-Draft-Id" header, trims it if found, and logs all headers for debugging.
         let currentDraftId = res.headers.get("X-Draft-Id");
@@ -306,6 +347,8 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch {}
 
         const finalHtml = await res.text();
+        console.log("=== Final HTML from server ===");
+        console.log(finalHtml);
 
         if ((!currentDraftId || !currentDraftId.length) && finalHtml) {
           const m = finalHtml.match(/data-draft-id="([^"]+)"/i);
@@ -328,7 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
           return;
         }
 
-        previewPanel.innerHTML = finalHtml || "<p>No preview available</p>";
+        renderToPreview(previewPanel, finalHtml);
         codePanel.textContent = finalHtml || "No code available";
         tabPreview?.click();
         showToastExt("success", "Draft ready", "Social content generated successfully.");
@@ -356,7 +399,12 @@ document.addEventListener("DOMContentLoaded", () => {
             const res2 = await fetch(`${API_BASE_URL}/generate_content/render-${safePlat}-after-human-review`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({draft_id: currentDraftId.trim(), feedback })
+              body: JSON.stringify({
+                platform: [safePlat], // Add platform array
+                draft_id: currentDraftId.trim(),
+                approved: false, // Add approved flag
+                feedback: feedback
+              })
             });
 
             if (!res2.ok) {
@@ -370,7 +418,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (newDraftId) currentDraftId = (newDraftId || "").trim();
 
             const finalHtml2 = await res2.text();
-            previewPanel.innerHTML = finalHtml2 || "<p>No preview available</p>";
+            renderToPreview(previewPanel, finalHtml2);
             codePanel.textContent = finalHtml2 || "No code available";
             tabPreview?.click();
             showToastExt("success", "Revised", "Content regenerated with feedback.");
