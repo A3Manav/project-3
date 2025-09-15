@@ -431,20 +431,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error("Missing draft_id from previous step");
               }
 
-              const afterReview = await fetch(`${API_BASE_URL}/generate_email_content/render-email-after-human-review`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ draft_id: currentDraftId.trim(), approved: true, feedback: " " })
-              });
+              // const afterReview = await fetch(`${API_BASE_URL}/generate_email_content/render-email-after-human-review`, {
+              //   method: "POST",
+              //   headers: { "Content-Type": "application/json" },
+              //   body: JSON.stringify({ draft_id: currentDraftId.trim(), approved: true, feedback: " " })
+              // });
 
-              if (!afterReview.ok) {
-                const errText = await afterReview.text();
-                showToastExt("error", "Finalize failed", `${afterReview.status} ${afterReview.statusText || ""}`);
-                showInlineCardExt(previewPanel, "error", "Finalize failed", `<div>${errText}</div>`);
-                throw new Error(`Render failed ${afterReview.status}: ${errText}`);
-              }
+              // if (!afterReview.ok) {
+              //   const errText = await afterReview.text();
+              //   showToastExt("error", "Finalize failed", `${afterReview.status} ${afterReview.statusText || ""}`);
+              //   showInlineCardExt(previewPanel, "error", "Finalize failed", `<div>${errText}</div>`);
+              //   throw new Error(`Render failed ${afterReview.status}: ${errText}`);
+              // }
 
-              const htmlToSend = await afterReview.text();
+              const htmlToSend = finalHtml;
 
               const lastRecipient = localStorage.getItem("lastRecipient") || "manav.p@ironbook.ai";
               const recipient = await openEmailModal(lastRecipient);

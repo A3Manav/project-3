@@ -1,0 +1,114 @@
+🔬 Project Analysis for: D:\Ironbook\fe-poc-media-content-generation
+
+📂 fe-poc-media-content-generation/
+    📄 project_analysis.txt
+    📂 Email/
+        📄 email.js
+        📄 email_ui.css
+        📄 email_ui.html
+        📄 page5.html
+    📂 icons/
+        📄 Wechat.png
+        📄 gmail.png
+        📄 instagram.png
+        📄 linkedin.png
+        📄 twitter.png
+        📄 whatsapp.png
+    📂 javascript/
+        📄 api.js
+    📂 Regestration/
+        📄 Home.html
+        📄 app.js
+        📄 login.html
+        📄 page2.html
+        📄 page3.html
+    📂 SocialMedia/
+        📄 page4.html
+        📄 social.js
+        📄 social_ui.css
+        📄 social_ui.html
+
+
+
+## 📂 `javascript/` - The Core API Connection
+
+This folder contains the most critical part of your front-end: the code that communicates with your back-end.
+
+### 📜 `api.js`
+
+* **Purpose:** This file acts as the central hub for all communication with your Python back-end API. It makes the code in other files cleaner by handling the raw API requests.
+* **Likely Content & Logic:** It contains functions that "wrap" `fetch` requests to your API endpoints.
+    * `async function login(username, password)`: Sends user credentials to a back-end login endpoint. Upon success, it likely saves a JWT token in the browser's `localStorage`.
+    * `async function generateEmailContent(prompt, tone)`: Takes the user's input, packages it into a JSON object, and sends a `POST` request to your back-end's `/api/generate/email` endpoint.
+    * `async function generateSocialMediaPost(prompt, platform)`: Sends a `POST` request to the `/api/generate/social` endpoint with the required data.
+* **Connections:** This file is imported by `Regestration/app.js`, `Email/email.js`, and `SocialMedia/social.js`.
+
+---
+
+## 📂 `Regestration/` - User Authentication
+
+This section handles the user login and registration flows. (Note: "Regestration" is likely a typo for "Registration").
+
+### 📜 `login.html`
+
+* **Purpose:** Provides the user interface for logging in.
+* **Likely Content & Logic:** A standard HTML form with `<input>` fields for **username** and **password**, and a "Login" `<button>`. It includes the `app.js` script.
+* **Connections:** The form submission is handled by `app.js`.
+
+### 📜 `app.js`
+
+* **Purpose:** Manages the logic for user login and registration.
+* **Likely Content & Logic:**
+    * An **event listener** that waits for the login form to be submitted.
+    * A `handleLogin()` function that gets the username and password from the form fields.
+    * It then calls `api.login(username, password)` from `api.js`.
+    * Based on the API response, it either shows an error message or redirects the user to `Home.html` or another main page.
+* **Connections:** Imports functions from `javascript/api.js`.
+
+### 📜 `Home.html`, `page2.html`, `page3.html`
+
+* **Purpose:** These are the pages a user sees after logging in. `Home.html` is likely the main dashboard with links to the Email and Social Media generation tools. `page2.html` and `page3.html` are the part of an initial setup or tutorial flow.
+
+---
+
+## 📂 `Email/` - Email Generation Feature
+
+This is the user-facing tool for creating email content.
+
+### 📜 `email_ui.html`
+
+* **Purpose:** The user interface for the email generation tool.
+* **Likely Content & Logic:** Contains a form with:
+    * A large `<textarea>` for the main prompt (e.g., "new product launch").
+    * Input fields for "Tone," "Audience," etc.
+    * A "Generate Email" `<button>`.
+    * A `<div>` or similar element to display the generated email content.
+* **Connections:** Uses `email_ui.css` for styling and `email.js` for functionality.
+
+### 📜 `email.js`
+
+* **Purpose:** Contains the interactive logic for the email generation page.
+* **Likely Content & Logic:**
+    * An **event listener** on the "Generate Email" button.
+    * A `handleGenerateEmail()` function that collects all the user's inputs from the form.
+    * Calls the `api.generateEmailContent(...)` function from `api.js`.
+    * When the API returns the generated text, this script uses the **DOM** (Document Object Model) to insert the content into the display `<div>` on the page for the user to see.
+* **Connections:** Imports functions from `javascript/api.js`.
+
+---
+
+## 📂 `SocialMedia/` - Social Media Generation Feature
+
+This section is dedicated to creating social media posts.
+
+### 📜 `social_ui.html`
+
+* **Purpose:** The UI for the social media generation tool.
+* **Likely Content & Logic:** A form with a `<textarea>` for a prompt, a `<select>` dropdown to choose the platform (Instagram, Twitter, etc.), and a "Generate Post" button. It also has a display area for the results.
+* **Connections:** Uses `social_ui.css` and `social.js`.
+
+### 📜 `social.js`
+
+* **Purpose:** The logic that powers the social media generation page.
+* **Likely Content & Logic:** Very similar to `email.js`. It listens for a button click, gathers all inputs, calls the `api.generateSocialMediaPost(...)` function, and displays the response on the page.
+* **Connections:** Imports functions from `javascript/api.js`.
