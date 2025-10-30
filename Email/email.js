@@ -368,12 +368,26 @@ document.addEventListener("DOMContentLoaded", () => {
       showLoading("Generating Email .........");
 
       try {
-        const res = await fetch(`${API_BASE_URL}/generate_email_content/render-email-before-human-review`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(emailData)
-        });
+        // Wait for the final response from the endpoint, including streaming or polling if needed
+        let res;
+        while (true) {
+          res = await fetch(`${API_BASE_URL}/generate_email_content/render-email-before-human-review`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(emailData)
+          });
 
+          // If the endpoint returns a status indicating "processing", poll again
+          // (Assume server returns 202 for "still processing", 200 for "done", 4xx/5xx for error)
+          if (res.status === 202) {
+            // Optionally, you can add a delay between polls
+            await new Promise(resolve => setTimeout(resolve, 1200));
+            continue;
+          }
+          // If we get a final (ok or error) response, break the loop
+          break;
+        }
+        await new Promise(resolve => setTimeout(resolve, 2000));
         let currentDraftId = res.headers.get("X-Draft-Id");
         if (typeof currentDraftId === "string") currentDraftId = currentDraftId.trim();
 
